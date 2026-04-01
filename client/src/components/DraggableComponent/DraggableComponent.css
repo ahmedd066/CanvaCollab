@@ -1,0 +1,78 @@
+.draggable-component {
+    display: block;
+    width: min-content;
+    padding: 10px;
+    position: absolute;
+    cursor: default;
+}
+
+.draggable-component[data-state="true"] {
+    cursor: move;
+}
+
+.draggable-component[data-selected="true"] {
+    outline: 2px solid #8b3dff;
+}
+
+.draggable-component:hover {
+    outline: 2px solid #8b3dff;
+}
+
+.draggable-text {
+    white-space: nowrap;
+    user-select: none;
+    min-width: 40px;
+}
+
+.draggable-textarea {
+    font: inherit;
+    font-size: inherit;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    width: 100%;
+    min-width: 80px;
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    user-select: text;
+    cursor: text;
+    color: inherit;
+}
+
+.post {
+    background-color: white;
+    height: 12px;
+    aspect-ratio: 1;
+    outline: 1px solid rgb(190, 190, 190);
+    border-radius: 100vmax;
+    box-shadow: 0px 0px 4px rgba(0,0,0,0.4);
+    transition: background-color ease-in-out 100ms;
+    position: absolute;
+}
+
+.post-tl {
+    top:-6px;
+    left:-6px;
+    cursor: nw-resize;
+}
+.post-tr {
+    cursor:ne-resize;
+    top:-6px;
+    right:-6px;
+}
+.post-bl {
+    bottom:-6px;
+    left:-6px;
+    cursor:sw-resize;
+}
+.post-br {
+    bottom: -6px;
+    right: -6px;
+    cursor: se-resize;
+}
+
+.post:hover {
+    background-color: #8b3dff;
+}
