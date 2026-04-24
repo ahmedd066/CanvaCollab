@@ -1,78 +1,68 @@
 .draggable-component {
-    display: block;
-    width: min-content;
-    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0; /* Changed from 10px to allow precise sizing */
     position: absolute;
-    cursor: default;
-}
-
-.draggable-component[data-state="true"] {
-    cursor: move;
-}
-
-.draggable-component[data-selected="true"] {
-    outline: 2px solid #8b3dff;
-}
-
-.draggable-component:hover {
-    outline: 2px solid #8b3dff;
+    box-sizing: border-box;
 }
 
 .draggable-text {
-    white-space: nowrap;
+    white-space: pre-wrap;
     user-select: none;
-    min-width: 40px;
+    text-align: center;
+    word-break: break-word;
+    width: 100%;
+    margin: 0;
+    padding: 10px;
+    box-sizing: border-box;
 }
 
 .draggable-textarea {
     font: inherit;
-    font-size: inherit;
     border: none;
     outline: none;
     resize: none;
     background: transparent;
     width: 100%;
-    min-width: 80px;
-    padding: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    user-select: text;
-    cursor: text;
-    color: inherit;
+    height: 100%;
+    text-align: center;
+    padding: 10px;
+    box-sizing: border-box;
 }
 
-.post {
-    background-color: white;
-    height: 12px;
-    aspect-ratio: 1;
-    outline: 1px solid rgb(190, 190, 190);
-    border-radius: 100vmax;
-    box-shadow: 0px 0px 4px rgba(0,0,0,0.4);
-    transition: background-color ease-in-out 100ms;
+/* Base style for all handles */
+.resize-handle {
     position: absolute;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border: 2px solid #8B3DFF;
+    border-radius: 50%;
+    z-index: 100;
 }
 
-.post-tl {
-    top:-6px;
-    left:-6px;
-    cursor: nw-resize;
-}
-.post-tr {
-    cursor:ne-resize;
-    top:-6px;
-    right:-6px;
-}
-.post-bl {
-    bottom:-6px;
-    left:-6px;
-    cursor:sw-resize;
-}
-.post-br {
-    bottom: -6px;
-    right: -6px;
-    cursor: se-resize;
+.resize-handle:hover {
+    background: #8B3DFF;
 }
 
-.post:hover {
-    background-color: #8b3dff;
-}
+/* Corner Positions */
+.resize-handle.nw { top: -6px; left: -6px; cursor: nw-resize; }
+.resize-handle.ne { top: -6px; right: -6px; cursor: ne-resize; }
+.resize-handle.sw { bottom: -6px; left: -6px; cursor: sw-resize; }
+.resize-handle.se { bottom: -6px; right: -6px; cursor: se-resize; }
+
+.lock-badge {
+    position: absolute;
+    top: -28px;
+    left: 0;
+    background: #f44336;
+    color: white;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 100;
+}

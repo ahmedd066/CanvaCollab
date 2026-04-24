@@ -1,15 +1,35 @@
-import { useState } from 'react';
+import { useState, useRef, Dispatch, SetStateAction } from 'react';
 import './Sidebar.css'
 import SidebarItem from './SidebarItem/SidebarItem';
 import TextView from '../../Views/TextView/TextView';
+import { CanvasItem } from '../../types';
 
 type SidebarProps = {
-    addTextItem: (text: string, fontSize: number, fontWeight: number) => void;
+    onAddItem: (item: Partial<CanvasItem>) => void;
+    onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    onAddTemplate: (type: string) => void;
+    drawingMode: string | null;
+    setDrawingMode: Dispatch<SetStateAction<string | null>>;
+    projects: { id: string, name: string }[];
+    currentCanvasId: string;
+    onSelectProject: (id: string) => void;
+    disabled?: boolean;
 }
 
-function Sidebar({ addTextItem }: SidebarProps) {
+function Sidebar({ 
+    onAddItem, 
+    onUpload, 
+    onAddTemplate, 
+    drawingMode, 
+    setDrawingMode, 
+    projects,
+    currentCanvasId,
+    onSelectProject,
+    disabled 
+}: SidebarProps) {
     const [isSideBarOpen, setIsSideBarOpen] = useState<boolean>(false)
     const [sideBarView, setSideBarView] = useState<string>("None")
+    const fileInputRef = useRef<HTMLInputElement>(null)
 
     const clickHandler = (sideBarViewChoice: string) => {
         if (sideBarView === sideBarViewChoice && isSideBarOpen) {
@@ -18,20 +38,24 @@ function Sidebar({ addTextItem }: SidebarProps) {
             setIsSideBarOpen(true)
             setSideBarView(sideBarViewChoice)
         }
+        
+        if (sideBarViewChoice !== "Draw") {
+            setDrawingMode(null);
+        }
     }
 
     const renderView = () => {
         switch (sideBarView) {
             case "Text":
-                return <TextView addTextItem={addTextItem} />
+                return <TextView addTextItem={(text, fs, fw) => onAddItem({ type: 'text', text, style: { fontSize: fs, fontWeight: fw } })} />
             case "Design":
                 return (
                     <div className='placeholder-view'>
                         <p className='view-title'>Design</p>
-                        <p className='view-subtitle'>Choose a template or start from scratch</p>
+                        <p className='view-subtitle'>Choose a layout</p>
                         <div className='template-grid'>
                             {['Blank', 'Presentation', 'Poster', 'Logo', 'Flyer', 'Card'].map(t => (
-                                <div key={t} className='template-item'>{t}</div>
+                                <div key={t} className='template-item' onClick={() => onAddTemplate(t)}>{t}</div>
                             ))}
                         </div>
                     </div>
@@ -39,12 +63,11 @@ function Sidebar({ addTextItem }: SidebarProps) {
             case "Elements":
                 return (
                     <div className='placeholder-view'>
-                        <p className='view-title'>Elements</p>
-                        <p className='view-subtitle'>Shapes, lines, and graphics</p>
+                        <p className='view-title'>Shapes</p>
                         <div className='template-grid'>
-                            {['▭ Rectangle', '◯ Circle', '△ Triangle', '⭐ Star', '→ Arrow', '— Line'].map(t => (
-                                <div key={t} className='template-item'>{t}</div>
-                            ))}
+                            <div className='template-item' onClick={() => onAddItem({ type: 'shape', shape: 'rect' })}>▭ Rectangle</div>
+                            <div className='template-item' onClick={() => onAddItem({ type: 'shape', shape: 'circle' })}>◯ Circle</div>
+                            <div className='template-item' onClick={() => onAddItem({ type: 'shape', shape: 'triangle' })}>△ Triangle</div>
                         </div>
                     </div>
                 )
@@ -52,11 +75,10 @@ function Sidebar({ addTextItem }: SidebarProps) {
                 return (
                     <div className='placeholder-view'>
                         <p className='view-title'>Uploads</p>
-                        <p className='view-subtitle'>Upload images or videos</p>
-                        <div className='upload-area'>
+                        <input type="file" ref={fileInputRef} hidden onChange={onUpload} accept="image/*" />
+                        <div className='upload-area' onClick={() => fileInputRef.current?.click()}>
                             <span>📁</span>
-                            <p>Drag & drop files here</p>
-                            <small>or click to browse</small>
+                            <p>Click to browse images</p>
                         </div>
                     </div>
                 )
@@ -64,11 +86,12 @@ function Sidebar({ addTextItem }: SidebarProps) {
                 return (
                     <div className='placeholder-view'>
                         <p className='view-title'>Draw</p>
-                        <p className='view-subtitle'>Freehand drawing tools</p>
+                        <p className='view-subtitle'>Select a tool and draw on canvas</p>
                         <div className='template-grid'>
-                            {['✏️ Pen', '🖊️ Marker', '🖌️ Brush', '⬡ Eraser'].map(t => (
-                                <div key={t} className='template-item'>{t}</div>
-                            ))}
+                            <div className={`template-item ${drawingMode === 'pen' ? 'active' : ''}`} onClick={() => setDrawingMode('pen')}>✏️ Pen</div>
+                            <div className={`template-item ${drawingMode === 'marker' ? 'active' : ''}`} onClick={() => setDrawingMode('marker')}>🖊️ Marker</div>
+                            <div className={`template-item ${drawingMode === 'pencil' ? 'active' : ''}`} onClick={() => setDrawingMode('pencil')}>🖌️ Pencil</div>
+                            <div className='template-item' onClick={() => setDrawingMode(null)}>⏹️ Select Mode</div>
                         </div>
                     </div>
                 )
@@ -76,10 +99,23 @@ function Sidebar({ addTextItem }: SidebarProps) {
                 return (
                     <div className='placeholder-view'>
                         <p className='view-title'>Projects</p>
-                        <p className='view-subtitle'>Your recent designs</p>
-                        <div className='empty-projects'>
-                            <span>📂</span>
-                            <p>No projects yet</p>
+                        <button 
+                            className='create-new-btn' 
+                            onClick={() => onSelectProject(`Project_${Date.now()}`)}
+                        >
+                            + Create New Project
+                        </button>
+                        <div className='project-list-container'>
+                            {projects.map(p => (
+                                <div 
+                                    key={p.id} 
+                                    className={`project-item ${p.id === currentCanvasId ? 'active' : ''}`}
+                                    onClick={() => onSelectProject(p.id)}
+                                >
+                                    <span className="project-name">{p.name}</span>
+                                    <span className="project-id">{p.id}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 )
@@ -89,7 +125,50 @@ function Sidebar({ addTextItem }: SidebarProps) {
     }
 
     return ( 
-        <aside className='side-bar'>
+        <aside className='side-bar' style={{ 
+            opacity: disabled ? 0.6 : 1, 
+            pointerEvents: disabled ? 'none' : 'auto',
+            transition: 'opacity 0.3s'
+        }}>
+            <style>{`
+                .template-item.active, .project-item.active {
+                    background: #8B3DFF;
+                    color: white;
+                    border: 1px solid #722ed1;
+                }
+                .create-new-btn {
+                    width: 100%;
+                    padding: 10px;
+                    background: #8B3DFF;
+                    color: white;
+                    border: none;
+                    border-radius: 4px;
+                    margin-bottom: 20px;
+                    cursor: pointer;
+                    font-weight: bold;
+                }
+                .project-list-container {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    max-height: 400px;
+                    overflow-y: auto;
+                }
+                .project-item {
+                    padding: 12px;
+                    background: #f5f5f5;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                    transition: background 0.2s;
+                }
+                .project-item:hover { background: #eee; }
+                .project-item.active:hover { background: #722ed1; }
+                .project-name { font-weight: 600; font-size: 13px; }
+                .project-id { font-size: 10px; opacity: 0.6; }
+            `}</style>
             <div className='tab-container'>
                 <div className='tab-list'>
                     <SidebarItem clickHandler={() => clickHandler("Design")}>
@@ -131,7 +210,6 @@ function Sidebar({ addTextItem }: SidebarProps) {
                 </div>
             }
         </aside>
-       
      );
 }
 
