@@ -14,7 +14,7 @@
     word-break: break-word;
     width: 100%;
     margin: 0;
-    padding: 10px;
+    padding: 2px;
     box-sizing: border-box;
 }
 
@@ -27,7 +27,7 @@
     width: 100%;
     height: 100%;
     text-align: center;
-    padding: 10px;
+    padding: 2px;
     box-sizing: border-box;
 }
 
@@ -52,6 +52,39 @@
 .resize-handle.sw { bottom: -6px; left: -6px; cursor: sw-resize; }
 .resize-handle.se { bottom: -6px; right: -6px; cursor: se-resize; }
 
+/* Side Handles (Pill style) */
+.resize-handle-side {
+    position: absolute;
+    background: white;
+    border: 2px solid #8B3DFF;
+    border-radius: 4px;
+    z-index: 100;
+}
+
+.resize-handle-side:hover {
+    background: #8B3DFF;
+}
+
+/* N/S are horizontal pills */
+.resize-handle-side.n, .resize-handle-side.s {
+    width: 24px;
+    height: 6px;
+    left: calc(50% - 12px);
+    cursor: ns-resize;
+}
+.resize-handle-side.n { top: -3px; }
+.resize-handle-side.s { bottom: -3px; }
+
+/* E/W are vertical pills */
+.resize-handle-side.e, .resize-handle-side.w {
+    width: 6px;
+    height: 24px;
+    top: calc(50% - 12px);
+    cursor: ew-resize;
+}
+.resize-handle-side.e { right: -3px; }
+.resize-handle-side.w { left: -3px; }
+
 .lock-badge {
     position: absolute;
     top: -28px;
@@ -65,4 +98,28 @@
     white-space: nowrap;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     z-index: 100;
+}
+
+.delete-btn {
+    position: absolute;
+    top: -30px;
+    right: 0;
+    background: #f44336;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    z-index: 110;
+    transition: transform 0.2s;
+}
+
+.delete-btn:hover {
+    transform: scale(1.1);
+    background: #d32f2f;
 }

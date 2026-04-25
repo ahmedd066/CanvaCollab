@@ -11,6 +11,7 @@ interface DraggableProps {
     onAcquireLock: () => void;
     isSelected: boolean;
     onSelect: () => void;
+    onDelete: (id: string) => void;
     lockOwnerName?: string;
 }
 
@@ -23,14 +24,18 @@ const DraggableComponent = memo(({
     onAcquireLock,
     isSelected,
     onSelect,
+    onDelete,
     lockOwnerName
 }: DraggableProps) => {
     const [isDraggable, setIsDraggable] = useState<boolean>(false)
     const [resizeDir, setResizeDir] = useState<string | null>(null)
     const [isEditing, setIsEditing] = useState<boolean>(false)
     
-    // Store the initial dimensions when dragging/resizing starts
-    const startRect = useRef<{ x: number, y: number, w: number, h: number } | null>(null);
+    const startState = useRef<{ 
+        x: number, y: number, w: number, h: number, 
+        fontSize: number,
+        mouseX: number, mouseY: number 
+    } | null>(null);
 
     const draggableComponentRef = useRef<HTMLDivElement | null>(null)
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
@@ -44,42 +49,55 @@ const DraggableComponent = memo(({
 
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
-            if (!canvasRef.current || !isMyLock || !startRect.current) return
+            if (!canvasRef.current || !isMyLock || !startState.current) return
             const canvasRect = canvasRef.current.getBoundingClientRect()
             const mouseX = e.clientX - canvasRect.x;
             const mouseY = e.clientY - canvasRect.y;
 
-            // If resizing, only do resize math
+            const base = startState.current;
+            const deltaX = mouseX - base.mouseX;
+            const deltaY = mouseY - base.mouseY;
+
+            // If resizing, calculate new bounds based on handle direction
             if (resizeDir) {
-                const base = startRect.current;
-                
                 let newX = base.x;
                 let newY = base.y;
                 let newW = base.w;
                 let newH = base.h;
 
-                if (resizeDir === 'se') {
-                    newW = Math.max(30, mouseX - base.x);
-                    newH = Math.max(30, mouseY - base.y);
-                } else if (resizeDir === 'sw') {
-                    newW = Math.max(30, base.w + (base.x - mouseX));
-                    newX = mouseX;
-                    newH = Math.max(30, mouseY - base.y);
-                } else if (resizeDir === 'ne') {
-                    newW = Math.max(30, mouseX - base.x);
-                    newH = Math.max(30, base.h + (base.y - mouseY));
-                    newY = mouseY;
-                } else if (resizeDir === 'nw') {
-                    newW = Math.max(30, base.w + (base.x - mouseX));
-                    newX = mouseX;
-                    newH = Math.max(30, base.h + (base.y - mouseY));
-                    newY = mouseY;
+                if (resizeDir.includes('e')) {
+                    newW = Math.max(20, base.w + deltaX);
+                }
+                if (resizeDir.includes('w')) {
+                    const constrainedDeltaX = Math.min(deltaX, base.w - 20);
+                    newX = base.x + constrainedDeltaX;
+                    newW = base.w - constrainedDeltaX;
+                }
+                if (resizeDir.includes('s')) {
+                    newH = Math.max(20, base.h + deltaY);
+                }
+                if (resizeDir.includes('n')) {
+                    const constrainedDeltaY = Math.min(deltaY, base.h - 20);
+                    newY = base.y + constrainedDeltaY;
+                    newH = base.h - constrainedDeltaY;
                 }
 
+                // Maintain Aspect Ratio for Images
+                if (item.type === 'image' && e.shiftKey) {
+                    const ratio = base.w / base.h;
+                    if (newW / newH > ratio) {
+                        newW = newH * ratio;
+                    } else {
+                        newH = newW / ratio;
+                    }
+                }
+
+                // Scale font size only for CORNER handles
+                const isCorner = resizeDir.length === 2;
                 let newStyles = { ...item.style };
-                if (item.type === 'text' && item.style.fontSize) {
+                if (isCorner && item.type === 'text' && base.fontSize) {
                     const scale = newW / base.w;
-                    newStyles.fontSize = Math.max(8, Math.round(item.style.fontSize * scale));
+                    newStyles.fontSize = Math.max(8, Math.round(base.fontSize * scale));
                 }
 
                 onUpdate({
@@ -90,15 +108,15 @@ const DraggableComponent = memo(({
                     height: newH,
                     style: newStyles
                 });
-                return; // Stop here if resizing
+                return;
             }
 
-            // If dragging, only do move math
+            // If dragging, apply mouse delta to starting position
             if (isDraggable) {
                 onUpdate({
                     ...item,
-                    x: mouseX - (startRect.current.w / 2),
-                    y: mouseY - (startRect.current.h / 2)
+                    x: base.x + deltaX,
+                    y: base.y + deltaY
                 });
             }
         }
@@ -106,7 +124,7 @@ const DraggableComponent = memo(({
         const handleMouseUp = () => {
             setIsDraggable(false);
             setResizeDir(null);
-            startRect.current = null;
+            startState.current = null;
         }
 
         if (isDraggable || resizeDir) {
@@ -129,28 +147,42 @@ const DraggableComponent = memo(({
             onAcquireLock();
         }
 
-        startRect.current = { 
-            x: item.x, 
-            y: item.y, 
-            w: item.width || 100, 
-            h: item.height || 30 
-        };
-        setIsDraggable(true)
+        const canvasRect = canvasRef.current?.getBoundingClientRect();
+        if (canvasRect && draggableComponentRef.current) {
+            const rect = draggableComponentRef.current.getBoundingClientRect();
+            startState.current = { 
+                x: item.x, 
+                y: item.y, 
+                w: rect.width, 
+                h: rect.height,
+                fontSize: item.style.fontSize || 16,
+                mouseX: e.clientX - canvasRect.x,
+                mouseY: e.clientY - canvasRect.y
+            };
+            setIsDraggable(true)
+        }
     }
 
     const startResize = (e: React.MouseEvent, dir: string) => {
-        e.stopPropagation(); // VERY IMPORTANT: Prevent dragging from starting
+        e.stopPropagation();
         if (isLocked) return;
         if (!isMyLock) onAcquireLock();
         
-        startRect.current = { 
-            x: item.x, 
-            y: item.y, 
-            w: item.width || 100, 
-            h: item.height || 30 
-        };
-        setResizeDir(dir);
-        setIsDraggable(false); // Ensure dragging is disabled
+        const canvasRect = canvasRef.current?.getBoundingClientRect();
+        if (canvasRect && draggableComponentRef.current) {
+            const rect = draggableComponentRef.current.getBoundingClientRect();
+            startState.current = { 
+                x: item.x, 
+                y: item.y, 
+                w: rect.width, 
+                h: rect.height,
+                fontSize: item.style.fontSize || 16,
+                mouseX: e.clientX - canvasRect.x,
+                mouseY: e.clientY - canvasRect.y
+            };
+            setResizeDir(dir);
+            setIsDraggable(false);
+        }
     }
 
     const styles: React.CSSProperties = {
@@ -201,6 +233,7 @@ const DraggableComponent = memo(({
                         fill="none"
                         stroke={item.strokeColor || '#8B3DFF'}
                         strokeWidth={item.strokeWidth || 5}
+                        vectorEffect="non-scaling-stroke"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                     />
@@ -217,6 +250,16 @@ const DraggableComponent = memo(({
                     <div className='resize-handle ne' onMouseDown={(e) => startResize(e, 'ne')}></div>
                     <div className='resize-handle sw' onMouseDown={(e) => startResize(e, 'sw')}></div>
                     <div className='resize-handle se' onMouseDown={(e) => startResize(e, 'se')}></div>
+                    
+                    {/* Side Handles */}
+                    <div className='resize-handle-side n' onMouseDown={(e) => startResize(e, 'n')}></div>
+                    <div className='resize-handle-side s' onMouseDown={(e) => startResize(e, 's')}></div>
+                    <div className='resize-handle-side e' onMouseDown={(e) => startResize(e, 'e')}></div>
+                    <div className='resize-handle-side w' onMouseDown={(e) => startResize(e, 'w')}></div>
+
+                    <button className='delete-btn' onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}>
+                        ✕
+                    </button>
                 </>
             )}
         </div>

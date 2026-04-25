@@ -36,12 +36,25 @@ function Editor() {
     updateName,
     undo,
     redo,
+    reorderItems,
+    roomUsers,
     canUndo,
     canRedo
   } = useCanvasSocket(canvasId, username);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
+
+  const handleSelect = useCallback((id: string | null) => {
+    setSelectedId(id);
+    if (id && isMyLock) {
+      const item = canvasItems.find(i => i.id === id);
+      if (item) {
+        const newItems = [...canvasItems.filter(i => i.id !== id), item];
+        reorderItems(newItems);
+      }
+    }
+  }, [canvasItems, reorderItems, isMyLock]);
 
   // Fetch projects
   const fetchProjects = useCallback(async () => {
@@ -54,6 +67,17 @@ function Editor() {
       console.error('Failed to fetch projects:', err);
     }
   }, []);
+
+  const handleDeleteProject = useCallback(async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this project?')) return;
+    try {
+      await fetch(`http://localhost:5000/canvases/${id}`, { method: 'DELETE' });
+      if (id === canvasId) setCanvasId('default-room');
+      fetchProjects();
+    } catch (err) {
+      console.error('Failed to delete project:', err);
+    }
+  }, [canvasId, fetchProjects]);
 
   useEffect(() => {
     fetchProjects();
@@ -135,6 +159,7 @@ function Editor() {
         canvasName={canvasName}
         onNameChange={updateName}
         onNewProject={handleNewProject}
+        roomUsers={roomUsers}
       />
       {!isConnected && <div className="connection-banner">⚠️ Connection lost. Reconnecting...</div>}
 
@@ -148,6 +173,7 @@ function Editor() {
           projects={projects}
           currentCanvasId={canvasId}
           onSelectProject={setCanvasId}
+          onDeleteProject={handleDeleteProject}
           disabled={!!lockOwner && !isMyLock} 
         />
 
@@ -162,7 +188,8 @@ function Editor() {
               isMyLock={isMyLock}
               onAcquireLock={acquireLock}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              onSelect={handleSelect}
+              onDeleteItem={deleteItem}
               lockOwnerName={lockOwner?.username}
               drawingMode={drawingMode}
             />

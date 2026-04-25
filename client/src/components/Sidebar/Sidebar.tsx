@@ -13,6 +13,7 @@ type SidebarProps = {
     projects: { id: string, name: string }[];
     currentCanvasId: string;
     onSelectProject: (id: string) => void;
+    onDeleteProject: (id: string) => void;
     disabled?: boolean;
 }
 
@@ -25,6 +26,7 @@ function Sidebar({
     projects,
     currentCanvasId,
     onSelectProject,
+    onDeleteProject,
     disabled 
 }: SidebarProps) {
     const [isSideBarOpen, setIsSideBarOpen] = useState<boolean>(false)
@@ -112,8 +114,16 @@ function Sidebar({
                                     className={`project-item ${p.id === currentCanvasId ? 'active' : ''}`}
                                     onClick={() => onSelectProject(p.id)}
                                 >
-                                    <span className="project-name">{p.name}</span>
-                                    <span className="project-id">{p.id}</span>
+                                    <div className="project-content">
+                                        <span className="project-name">{p.name}</span>
+                                        <span className="project-id">{p.id}</span>
+                                    </div>
+                                    <button 
+                                        className="delete-project-btn" 
+                                        onClick={(e) => { e.stopPropagation(); onDeleteProject(p.id); }}
+                                    >
+                                        🗑️
+                                    </button>
                                 </div>
                             ))}
                         </div>
@@ -160,14 +170,33 @@ function Sidebar({
                     border-radius: 4px;
                     cursor: pointer;
                     display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 8px;
+                    transition: background 0.2s;
+                }
+                .project-content {
+                    display: flex;
                     flex-direction: column;
                     gap: 4px;
-                    transition: background 0.2s;
                 }
                 .project-item:hover { background: #eee; }
                 .project-item.active:hover { background: #722ed1; }
                 .project-name { font-weight: 600; font-size: 13px; }
                 .project-id { font-size: 10px; opacity: 0.6; }
+                .delete-project-btn {
+                    background: transparent;
+                    border: none;
+                    cursor: pointer;
+                    font-size: 14px;
+                    opacity: 0.6;
+                    padding: 4px;
+                    border-radius: 4px;
+                }
+                .delete-project-btn:hover {
+                    background: rgba(255, 0, 0, 0.1);
+                    opacity: 1;
+                }
             `}</style>
             <div className='tab-container'>
                 <div className='tab-list'>

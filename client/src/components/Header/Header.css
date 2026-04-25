@@ -4,81 +4,129 @@
     align-items: center;
 }
 
-.main-nav {
+.main-header {
     background: #00B5D8;
+    color: white;
+    z-index: 1000;
+    position: relative;
+    width: 100%;
+}
+
+.main-nav {
+    padding: 0 12px;
+    height: 56px;
 }
 
 .nav-block {
-    padding: 8px;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-}
-
-.nav-block-left {
-    margin-left: 8px;
-}
-
-.nav-block-right {
-    display: flex;
-}
-
-.span-block {
-    padding-inline: 8px;
+    gap: 1rem;
 }
 
 .vertical-bar {
     display: block;
-    width: 0.5px;
+    width: 1px;
     background-color: rgba(255,255,255,0.2);
-    height: 35px;
+    height: 32px;
 }
 
 .document-title-input {
-    background: none;
+    background: rgba(255, 255, 255, 0.1);
     outline: none;
-    border: 1px solid rgba(0,0,0,0);
-    color: rgba(255,255,255,0.9);
+    border: 1px solid transparent;
+    color: white;
     border-radius: 4px;
-    height: 100%;
-    cursor: pointer;
-    padding-inline: 10px;
-    padding-block: 10px;
-    text-align: right;
-}
-
-.document-title-input::placeholder {
-    background: none;
-    outline: none;
-    border: none;
-    color: rgba(255,255,255,0.5)
+    padding: 6px 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+    text-align: left;
 }
 
 .document-title-input:hover {
-    border: 1px solid rgba(255,255,255,0.5);
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .document-title-input:focus {
-    border: 1px solid rgba(255,255,255,0.5);
+    background: white;
+    color: #252627;
+    border-color: white;
 }
 
-.dp-container {
-    width: 40px;
-    height: 40px;
-    border-radius: 100vmax;
-    background-image: url('../../assets/David-Cropped.jpg');
-    background-size: contain;
-    display: block;
+/* User Avatars */
+.user-avatars {
+    display: flex;
+    align-items: center;
+    margin-right: 16px;
 }
+
+.avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #00B5D8;
+    margin-left: -8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    cursor: help;
+}
+.avatar-circle:first-child { margin-left: 0; }
+
+/* Share Button & Dropdown */
+.share-container { position: relative; }
+.share-trigger-btn {
+    background: white;
+    color: #00B5D8;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+.share-trigger-btn:hover {
+    background: #f0f0f0;
+    transform: translateY(-1px);
+}
+
+.share-dropdown {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    width: 200px;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 2000;
+}
+
+.share-item {
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #252627;
+    transition: background 0.2s;
+}
+
+.share-item:hover { background: #f5f5f5; }
+.share-label { font-size: 11px; color: #666; padding: 4px 16px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 800; }
+.divider { height: 1px; background: #eee; margin: 6px 0; }
 
 @media(max-width: 900px) {
-    .document-title-input {
-        display: none;
-    }
-}
-
-@media(max-width: 900px) {
-    .nav-block {
-        padding: 4px;
-    }
+    .document-title-input { display: none; }
+    .nav-block { gap: 0.5rem; }
 }

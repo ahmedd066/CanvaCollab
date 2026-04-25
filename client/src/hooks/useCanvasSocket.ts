@@ -10,6 +10,7 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
     const [lockOwner, setLockOwner] = useState<LockOwner>(null);
     const [isMyLock, setIsMyLock] = useState(false);
     const [isConnected, setIsConnected] = useState(false);
+    const [roomUsers, setRoomUsers] = useState<{ id: string, username: string }[]>([]);
     const socketRef = useRef<Socket | null>(null);
     const lastUpdateRef = useRef<number>(0);
 
@@ -37,6 +38,7 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
             setIsConnected(false);
             setLockOwner(null);
             setIsMyLock(false);
+            setRoomUsers([]);
         });
 
         socket.on('initial-state', ({ canvasState, canvasName, lockOwner }) => {
@@ -46,6 +48,10 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
             setIsMyLock(lockOwner?.socketId === socket.id);
             setHistory([]);
             setFuture([]);
+        });
+
+        socket.on('room-users', (users) => {
+            setRoomUsers(users);
         });
 
         socket.on('canvas-name-updated', (newName: string) => {
@@ -149,12 +155,19 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
         socketRef.current?.emit('update-canvas-full', { canvasId, state: nextState });
     }, [canvasId, isMyLock, future, canvasItems]);
 
+    const reorderItems = useCallback((newItems: CanvasItem[]) => {
+        setCanvasItems(newItems);
+        if (!isMyLock) return;
+        socketRef.current?.emit('update-canvas-full', { canvasId, state: newItems });
+    }, [canvasId, isMyLock]);
+
     return {
         canvasItems,
         canvasName,
         lockOwner,
         isMyLock,
         isConnected,
+        roomUsers,
         acquireLock,
         releaseLock,
         addItem,
@@ -163,6 +176,7 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
         updateName,
         undo,
         redo,
+        reorderItems,
         canUndo: history.length > 0 && isMyLock,
         canRedo: future.length > 0 && isMyLock
     };
