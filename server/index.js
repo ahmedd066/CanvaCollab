@@ -39,6 +39,16 @@ app.get('/canvases', async (req, res) => {
     }
 });
 
+app.delete('/canvases/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        await mongoose.model('Canvas').deleteOne({ canvasId: id });
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 
 
 /* SERVER & SOCKET INITIALIZATION */

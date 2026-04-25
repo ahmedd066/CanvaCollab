@@ -1,7 +1,6 @@
 import './Header.css'
 import HomeButton from './HomeButton/HomeButton';
 import NavItem from './NavItem/NavItem';
-import UploadButton from './UploadButton/UploadButton';
 import { useState, useEffect } from 'react';
 
 type HeaderProps = {
@@ -12,9 +11,12 @@ type HeaderProps = {
     canvasName?: string;
     onNameChange?: (name: string) => void;
     onNewProject?: () => void;
+    roomUsers?: { id: string, username: string }[];
 }
 
-function Header({ onUndo, onRedo, canUndo, canRedo, canvasName, onNameChange, onNewProject }: HeaderProps) {
+function Header({ 
+    onUndo, onRedo, canUndo, canRedo, canvasName, onNameChange, onNewProject, roomUsers = [] 
+}: HeaderProps) {
     const [titleInput, setTitleInput] = useState<string>(canvasName || "Untitled Design")
 
     useEffect(() => {
@@ -32,11 +34,31 @@ function Header({ onUndo, onRedo, canUndo, canRedo, canvasName, onNameChange, on
         setTitleInput(e.target.value)
     }
 
-    const handleShare = () => {
-        const url = window.location.href;
-        navigator.clipboard.writeText(url);
-        alert("Project Link copied to clipboard!");
+    const [isShareOpen, setIsShareOpen] = useState(false);
+
+    const handleCopyLink = () => {
+        navigator.clipboard.writeText(window.location.href);
+        alert("Link copied!");
+        setIsShareOpen(false);
     }
+
+    const handleDownload = async (format: 'png' | 'pdf') => {
+        const canvasElement = document.querySelector('.main-canvas') as HTMLElement;
+        if (!canvasElement) return;
+        
+        setIsShareOpen(false);
+        alert(`Generating ${format.toUpperCase()}... Please wait.`);
+        
+        // In a real app, we'd use html2canvas/jspdf here. 
+        // For now, I'll trigger a print for PDF and show a placeholder for PNG.
+        if (format === 'pdf') {
+            window.print();
+        } else {
+            alert("PNG Export: In a production environment, this would use html2canvas to capture the design area.");
+        }
+    }
+
+    const colors = ['#8B3DFF', '#FF4B2B', '#00C853', '#2979FF', '#FFD600'];
 
     return ( <header className='main-header'>
         <nav className="main-nav flex-horizontal">
@@ -76,22 +98,42 @@ function Header({ onUndo, onRedo, canUndo, canRedo, canvasName, onNameChange, on
                         onBlur={() => onNameChange?.(titleInput)}
                     />
                 </form>
-                <UploadButton onClick={handleShare} />
+
+                <div className="user-avatars">
+                    {roomUsers.map((user, i) => (
+                        <div 
+                            key={user.id} 
+                            className="avatar-circle" 
+                            style={{ backgroundColor: colors[i % colors.length] }}
+                            title={user.username}
+                        >
+                            {user.username.charAt(0).toUpperCase()}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="share-container">
+                    <button className="share-trigger-btn" onClick={() => setIsShareOpen(!isShareOpen)}>
+                        Share
+                    </button>
+                    {isShareOpen && (
+                        <div className="share-dropdown">
+                            <button onClick={handleCopyLink} className="share-item">
+                                <span>🔗</span> Copy Link
+                            </button>
+                            <div className="divider"></div>
+                            <p className="share-label">Download</p>
+                            <button onClick={() => handleDownload('png')} className="share-item">
+                                <span>🖼️</span> Download PNG
+                            </button>
+                            <button onClick={() => handleDownload('pdf')} className="share-item">
+                                <span>📄</span> Download PDF
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
         </nav>
-        <style>{`
-            .document-title-input {
-                font-weight: 600;
-                color: #252627;
-                background: transparent;
-                border: 1px solid transparent;
-                padding: 4px 8px;
-                border-radius: 4px;
-                transition: border 0.2s;
-            }
-            .document-title-input:hover { border-color: #ddd; }
-            .document-title-input:focus { border-color: #8B3DFF; border-bottom-width: 2px; outline: none; background: #fff; }
-        `}</style>
     </header> );
 }
 

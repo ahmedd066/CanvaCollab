@@ -42,6 +42,22 @@ export const initSocket = (server) => {
                 const project = await CanvasModel.findOne({ canvasId }, 'name');
                 const lock = LockManager.getLock(canvasId);
 
+                // Track user in room
+                socket.canvasId = canvasId;
+                
+                // Broadcast updated user list
+                const clients = io.sockets.adapter.rooms.get(canvasId);
+                const roomUsers = [];
+                if (clients) {
+                    for (const clientId of clients) {
+                        roomUsers.push({
+                            id: clientId,
+                            username: users.get(clientId) || 'Anonymous'
+                        });
+                    }
+                }
+                io.to(canvasId).emit('room-users', roomUsers);
+
                 socket.emit('initial-state', {
                     canvasState: items,
                     canvasName: project?.name || "Untitled Design",
@@ -134,9 +150,23 @@ export const initSocket = (server) => {
         socket.on('disconnect', () => {
             try {
                 const username = users.get(socket.id);
-                const canvasId = LockManager.releaseSocketLock(socket.id);
+                const canvasId = socket.canvasId || LockManager.releaseSocketLock(socket.id);
+                
                 if (canvasId) {
                     io.to(canvasId).emit('lock-released');
+                    
+                    // Broadcast updated user list after departure
+                    const clients = io.sockets.adapter.rooms.get(canvasId);
+                    const roomUsers = [];
+                    if (clients) {
+                        for (const clientId of clients) {
+                            roomUsers.push({
+                                id: clientId,
+                                username: users.get(clientId) || 'Anonymous'
+                            });
+                        }
+                    }
+                    io.to(canvasId).emit('room-users', roomUsers);
                 }
                 users.delete(socket.id);
             } catch (err) {

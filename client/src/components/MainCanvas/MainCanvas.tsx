@@ -12,6 +12,7 @@ type MainCanvasProps = {
     onAcquireLock: () => void;
     selectedId: string | null;
     onSelect: (id: string | null) => void;
+    onDeleteItem: (id: string) => void;
     lockOwnerName?: string;
     drawingMode: string | null;
 }
@@ -25,6 +26,7 @@ const MainCanvas = memo(({
     onAcquireLock,
     selectedId,
     onSelect,
+    onDeleteItem,
     lockOwnerName,
     drawingMode
 }: MainCanvasProps) => {
@@ -123,6 +125,7 @@ const MainCanvas = memo(({
                     onAcquireLock={onAcquireLock}
                     isSelected={selectedId === item.id}
                     onSelect={() => onSelect(item.id)}
+                    onDelete={onDeleteItem}
                     lockOwnerName={lockOwnerName}
                 />
             ))}
