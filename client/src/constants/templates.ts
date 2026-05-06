@@ -25,5 +25,12 @@ export const TEMPLATES: Record<string, Partial<CanvasItem>[]> = {
         { type: 'text', text: 'Modern Apartment in Downtown', x: 50, y: 100, style: { fontSize: 20, fontWeight: 600 } },
         { type: 'shape', shape: 'rect', x: 50, y: 140, width: 400, height: 200, style: { backgroundColor: '#f5f5f5', borderRadius: '8px' } },
         { type: 'text', text: 'Contact: 555-0199', x: 280, y: 360, style: { fontSize: 18, fontWeight: 700 } }
+    ],
+    'Card': [
+        { type: 'shape', shape: 'rect', x: 40, y: 40, width: 420, height: 240, style: { backgroundColor: '#fff7ed', borderRadius: '24px' } },
+        { type: 'text', text: 'THANK YOU', x: 80, y: 80, style: { fontSize: 38, fontWeight: 900, color: '#1f2937' } },
+        { type: 'text', text: 'We appreciate your support and collaboration.', x: 80, y: 140, width: 300, style: { fontSize: 18, fontWeight: 500, color: '#4b5563' } },
+        { type: 'shape', shape: 'rect', x: 80, y: 190, width: 180, height: 44, style: { backgroundColor: '#fb923c', borderRadius: '999px' } },
+        { type: 'text', text: 'Stay in touch', x: 115, y: 200, style: { fontSize: 16, fontWeight: 700, color: 'white' } }
     ]
 };

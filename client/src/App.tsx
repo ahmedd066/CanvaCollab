@@ -3,13 +3,13 @@ import Sidebar from "./components/Sidebar/Sidebar"
 import DesignHeader from "./components/DesignHeader/DesignHeader"
 import MainDesignSpace from "./components/MainDesignSpace/MainDesignSpace"
 import MainCanvas from "./components/MainCanvas/MainCanvas"
-import { Routes, Route } from "react-router-dom"
+import { Navigate, Routes, Route } from "react-router-dom"
 import LoginPage from "./Views/Auth/LoginPage.tsx"
 import SignupPage from "./Views/Auth/SignupPage.tsx"
 import ForgotPasswordPage from "./Views/Auth/ForgotPasswordPage.tsx"
 import { useCanvasSocket } from "./hooks/useCanvasSocket"
 import { useUser } from "./hooks/useUser"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import { CanvasItem } from "./types"
 import { TEMPLATES } from "./constants/templates"
 
@@ -18,10 +18,20 @@ interface Project {
   name: string;
 }
 
-function Editor() {
-  const { username } = useUser();
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
+
+type EditorProps = {
+  username: string;
+  userLabel: string;
+  accessToken?: string;
+  onSignOut: () => void;
+}
+
+function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
   const [canvasId, setCanvasId] = useState("default-room");
   const [projects, setProjects] = useState<Project[]>([]);
+  const [isDriveSaving, setIsDriveSaving] = useState(false);
+  const [driveStatus, setDriveStatus] = useState<string>('');
   
   const { 
     canvasItems, 
@@ -44,6 +54,10 @@ function Editor() {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
+  const selectedItem = useMemo(
+    () => canvasItems.find(item => item.id === selectedId) || null,
+    [canvasItems, selectedId]
+  );
 
   const handleSelect = useCallback((id: string | null) => {
     setSelectedId(id);
@@ -59,7 +73,7 @@ function Editor() {
   // Fetch projects
   const fetchProjects = useCallback(async () => {
     try {
-      const res = await fetch('http://localhost:5000/canvases');
+      const res = await fetch(`${API_URL}/canvases`);
       if (!res.ok) throw new Error('Network response was not ok');
       const data: Project[] = await res.json();
       setProjects(data);
@@ -71,7 +85,7 @@ function Editor() {
   const handleDeleteProject = useCallback(async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this project?')) return;
     try {
-      await fetch(`http://localhost:5000/canvases/${id}`, { method: 'DELETE' });
+      await fetch(`${API_URL}/canvases/${id}`, { method: 'DELETE' });
       if (id === canvasId) setCanvasId('default-room');
       fetchProjects();
     } catch (err) {
@@ -79,9 +93,53 @@ function Editor() {
     }
   }, [canvasId, fetchProjects]);
 
+  const handleSaveToDrive = useCallback(async () => {
+    if (!accessToken) {
+      setDriveStatus('Google sign in is required before saving to Drive.');
+      return;
+    }
+
+    try {
+      setIsDriveSaving(true);
+      setDriveStatus('Saving current canvas to Google Drive...');
+
+      const response = await fetch(`${API_URL}/canvases/${canvasId}/drive-sync`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          accessToken,
+          canvas: {
+            canvasId,
+            name: canvasName,
+            items: canvasItems
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Drive sync failed.');
+      }
+
+      const payload = await response.json();
+      setDriveStatus(payload.webViewLink ? `Saved to Drive: ${payload.webViewLink}` : 'Saved to Google Drive.');
+    } catch (error) {
+      setDriveStatus(error instanceof Error ? error.message : 'Drive sync failed.');
+    } finally {
+      setIsDriveSaving(false);
+    }
+  }, [accessToken, API_URL, canvasId, canvasItems, canvasName]);
+
   useEffect(() => {
     fetchProjects();
-  }, [fetchProjects, canvasId, canvasName]);
+  }, [fetchProjects]);
+
+  useEffect(() => {
+    setDriveStatus('');
+    setSelectedId(null);
+  }, [canvasId]);
 
   // Key handlers for delete
   useEffect(() => {
@@ -147,6 +205,8 @@ function Editor() {
 
   const handleNewProject = () => {
     setCanvasId(`Project_${Date.now()}`);
+    setSelectedId(null);
+    setDriveStatus('');
   }
 
   return (
@@ -160,6 +220,11 @@ function Editor() {
         onNameChange={updateName}
         onNewProject={handleNewProject}
         roomUsers={roomUsers}
+        userLabel={userLabel}
+        onSignOut={onSignOut}
+        onSaveToDrive={handleSaveToDrive}
+        isSavingToDrive={isDriveSaving}
+        driveStatus={driveStatus}
       />
       {!isConnected && <div className="connection-banner">⚠️ Connection lost. Reconnecting...</div>}
 
@@ -175,6 +240,8 @@ function Editor() {
           onSelectProject={setCanvasId}
           onDeleteProject={handleDeleteProject}
           disabled={!!lockOwner && !isMyLock} 
+          selectedItem={selectedItem}
+          onUpdateItem={handleUpdateItem}
         />
 
         <div className="main-design-wrapper">
@@ -206,9 +273,15 @@ function Editor() {
 }
 
 function App() {
+  const { user, username, isReady, signOut, accessToken } = useUser();
+
+  if (!isReady) {
+    return <div className="app-loading">Loading workspace...</div>;
+  }
+
   return (
     <Routes>
-      <Route path="/" element={<Editor />} />
+      <Route path="/" element={user ? <Editor username={username} userLabel={user.name} accessToken={accessToken} onSignOut={signOut} /> : <Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />

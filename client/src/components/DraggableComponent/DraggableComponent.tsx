@@ -212,7 +212,14 @@ const DraggableComponent = memo(({
                 <textarea
                     ref={textareaRef}
                     className='draggable-textarea'
-                    style={{ fontSize: `${item.style.fontSize}px`, fontWeight: item.style.fontWeight }}
+                    style={{
+                        fontSize: `${item.style.fontSize}px`,
+                        fontWeight: item.style.fontWeight,
+                        color: item.style.color || '#1a1a1a',
+                        backgroundColor: item.style.backgroundColor || 'transparent',
+                        borderRadius: item.style.borderRadius || '0px',
+                        padding: item.style.padding || '2px'
+                    }}
                     value={item.text}
                     onChange={(e) => onUpdate( { ...item, text: e.target.value }, true)}
                     onBlur={() => setIsEditing(false)}
@@ -239,7 +246,19 @@ const DraggableComponent = memo(({
                     />
                 </svg>
             ) : (
-                <p className='draggable-text' style={{ fontSize: `${item.style.fontSize}px`, fontWeight: item.style.fontWeight }}>{item.text}</p>
+                <p
+                    className='draggable-text'
+                    style={{
+                        fontSize: `${item.style.fontSize}px`,
+                        fontWeight: item.style.fontWeight,
+                        color: item.style.color || '#1a1a1a',
+                        backgroundColor: item.style.backgroundColor || 'transparent',
+                        borderRadius: item.style.borderRadius || '0px',
+                        padding: item.style.padding || '2px 6px'
+                    }}
+                >
+                    {item.text}
+                </p>
             )}
 
             {isLocked && lockOwnerName && <div className="lock-badge">Editing by {lockOwnerName}</div>}

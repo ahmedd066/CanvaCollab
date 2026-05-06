@@ -17,7 +17,18 @@ export interface CanvasItem {
         color?: string;
         backgroundColor?: string;
         borderRadius?: string;
+        padding?: string;
     };
+}
+
+export interface CustomizationUpdate {
+    fontSize?: number;
+    fontWeight?: number;
+    color?: string;
+    backgroundColor?: string;
+    borderRadius?: string;
+    strokeColor?: string;
+    strokeWidth?: number;
 }
 
 export interface LockInfo {

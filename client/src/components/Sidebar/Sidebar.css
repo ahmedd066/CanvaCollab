@@ -125,3 +125,40 @@
 .empty-projects span {
     font-size: 2rem;
 }
+
+.customization-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #1f2023;
+    border: 1px solid #35363a;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.customization-empty {
+    color: #aaaaaa;
+    font-size: 0.9rem;
+    padding: 18px 0;
+    line-height: 1.5;
+}
+
+.control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #d9d9d9;
+    font-weight: 600;
+}
+
+.control-row input[type='range'],
+.control-row select,
+.control-row input[type='color'] {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #2c2d31;
+    color: white;
+    padding: 8px;
+}

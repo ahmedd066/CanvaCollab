@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 import { createServer } from 'http';
 import { initSocket } from './socketHandler.js';
+import CanvasModel from './models/Canvas.js';
+import { syncCanvasToDrive } from './services/googleDrive.js';
 
 /* CONTROLLERS */
 import { testGet } from './controllers/test.js';
@@ -32,7 +34,7 @@ app.use(cors())
 app.get('/', testGet)
 app.get('/canvases', async (req, res) => {
     try {
-        const canvases = await mongoose.model('Canvas').find({}, 'canvasId name');
+        const canvases = await CanvasModel.find({}, 'canvasId name');
         res.json(canvases.map(c => ({ id: c.canvasId, name: c.name || "Untitled Design" })));
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -42,8 +44,54 @@ app.get('/canvases', async (req, res) => {
 app.delete('/canvases/:id', async (req, res) => {
     try {
         const { id } = req.params;
-        await mongoose.model('Canvas').deleteOne({ canvasId: id });
+        await CanvasModel.deleteOne({ canvasId: id });
         res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/canvases/:id/drive-sync', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { accessToken, canvas } = req.body;
+
+        if (!canvas || !canvas.items) {
+            return res.status(400).json({ error: 'Canvas payload is required.' });
+        }
+
+        const currentCanvas = await CanvasModel.findOneAndUpdate(
+            { canvasId: id },
+            {
+                $set: {
+                    name: canvas.name || 'Untitled Design',
+                    items: canvas.items
+                },
+                $setOnInsert: { canvasId: id }
+            },
+            { new: true, upsert: true }
+        );
+
+        const driveResult = await syncCanvasToDrive({
+            accessToken,
+            canvas: {
+                canvasId: id,
+                name: canvas.name || currentCanvas.name,
+                items: canvas.items
+            },
+            driveFileId: currentCanvas.driveFileId,
+            folderId: process.env.GOOGLE_DRIVE_FOLDER_ID
+        });
+
+        currentCanvas.driveFileId = driveResult.id;
+        currentCanvas.lastSyncedAt = new Date();
+        await currentCanvas.save();
+
+        res.json({
+            success: true,
+            driveFileId: driveResult.id,
+            webViewLink: driveResult.webViewLink || null
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -57,4 +105,4 @@ initSocket(httpServer);
 
 httpServer.listen(PORT_NUMBER, () => {
     console.log(`Server listening on port: ${PORT_NUMBER}`)
-})
+})
