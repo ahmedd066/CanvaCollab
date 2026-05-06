@@ -110,7 +110,7 @@ function GoogleSignInButton({ onSuccess, label = 'Continue with Google' }: Googl
                 }
             });
 
-            tokenClient?.requestAccessToken({ prompt: 'consent' });
+            tokenClient?.requestAccessToken({ prompt: 'select_account' });
         } catch (buttonError) {
             setIsLoading(false);
             setErrorMessage(buttonError instanceof Error ? buttonError.message : 'Google sign in failed.');
@@ -118,7 +118,7 @@ function GoogleSignInButton({ onSuccess, label = 'Continue with Google' }: Googl
     };
 
     return (
-        <div>
+        <>
             <button type="button" className="btn-google" onClick={handleClick} disabled={isLoading}>
                 <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
                     <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
@@ -129,7 +129,7 @@ function GoogleSignInButton({ onSuccess, label = 'Continue with Google' }: Googl
                 {isLoading ? 'Connecting...' : label}
             </button>
             {errorMessage && <p className="auth-helper-text">{errorMessage}</p>}
-        </div>
+        </>
     );
 }
 

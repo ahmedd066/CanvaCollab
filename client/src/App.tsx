@@ -10,6 +10,8 @@ import ForgotPasswordPage from "./Views/Auth/ForgotPasswordPage.tsx"
 import { useCanvasSocket } from "./hooks/useCanvasSocket"
 import { useUser } from "./hooks/useUser"
 import { useState, useEffect, useCallback, useMemo } from "react"
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { CanvasItem } from "./types"
 import { TEMPLATES } from "./constants/templates"
 
@@ -99,9 +101,34 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
       return;
     }
 
+    const canvasElement = document.querySelector('.main-canvas') as HTMLElement;
+    if (!canvasElement) {
+      setDriveStatus('Could not find canvas element to capture.');
+      return;
+    }
+
     try {
       setIsDriveSaving(true);
-      setDriveStatus('Saving current canvas to Google Drive...');
+      setDriveStatus('Generating PDF and saving to Google Drive...');
+
+      // Capture the canvas as an image
+      const canvasCapture = await html2canvas(canvasElement, {
+        useCORS: true,
+        scale: 2, // Higher quality
+        backgroundColor: '#ffffff'
+      });
+
+      const imgData = canvasCapture.toDataURL('image/png');
+      
+      // Create PDF
+      const pdf = new jsPDF({
+        orientation: canvasCapture.width > canvasCapture.height ? 'landscape' : 'portrait',
+        unit: 'px',
+        format: [canvasCapture.width, canvasCapture.height]
+      });
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, canvasCapture.width, canvasCapture.height);
+      const pdfBase64 = pdf.output('datauristring').split(',')[1];
 
       const response = await fetch(`${API_URL}/canvases/${canvasId}/drive-sync`, {
         method: 'POST',
@@ -110,6 +137,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
         },
         body: JSON.stringify({
           accessToken,
+          pdfData: pdfBase64,
           canvas: {
             canvasId,
             name: canvasName,
@@ -124,13 +152,14 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
       }
 
       const payload = await response.json();
-      setDriveStatus(payload.webViewLink ? `Saved to Drive: ${payload.webViewLink}` : 'Saved to Google Drive.');
+      setDriveStatus(payload.webViewLink ? `Saved PDF to Drive: ${payload.webViewLink}` : 'Saved PDF to Google Drive.');
     } catch (error) {
       setDriveStatus(error instanceof Error ? error.message : 'Drive sync failed.');
     } finally {
       setIsDriveSaving(false);
     }
   }, [accessToken, API_URL, canvasId, canvasItems, canvasName]);
+
 
   useEffect(() => {
     fetchProjects();
@@ -140,6 +169,15 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
     setDriveStatus('');
     setSelectedId(null);
   }, [canvasId]);
+
+  // Real-time project name sync in list
+  useEffect(() => {
+    if (!canvasName || !canvasId) return;
+    setProjects(prev => prev.map(p => 
+      p.id === canvasId ? { ...p, name: canvasName } : p
+    ));
+  }, [canvasName, canvasId]);
+
 
   // Key handlers for delete
   useEffect(() => {
@@ -204,10 +242,14 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
   }, [updateItem]);
 
   const handleNewProject = () => {
-    setCanvasId(`Project_${Date.now()}`);
+    const newId = `Project_${Date.now()}`;
+    const newName = 'Untitled Design';
+    setCanvasId(newId);
+    setProjects(prev => [{ id: newId, name: newName }, ...prev]);
     setSelectedId(null);
     setDriveStatus('');
   }
+
 
   return (
     <div className='app-container'>

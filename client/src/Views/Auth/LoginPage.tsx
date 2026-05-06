@@ -29,6 +29,11 @@ function LoginPage() {
         }
     };
 
+    const handleGoogleSuccess = (user: any) => {
+        signInWithGoogle(user);
+        navigate('/', { replace: true });
+    };
+
     return (
         <AuthLayout>
             <p className="auth-eyebrow">Workspace access</p>
@@ -36,7 +41,7 @@ function LoginPage() {
             <p className="auth-subtitle-canva">Resume your canvases, sync to Drive, and keep collaborating.</p>
             
             <div className="auth-social-stack">
-                <GoogleSignInButton onSuccess={signInWithGoogle} label="Continue with Google" />
+                <GoogleSignInButton onSuccess={handleGoogleSuccess} label="Continue with Google" />
             </div>
             
             <div className="auth-divider">or</div>

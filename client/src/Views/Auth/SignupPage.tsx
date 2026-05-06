@@ -30,6 +30,11 @@ function SignupPage() {
         }
     };
 
+    const handleGoogleSuccess = (user: any) => {
+        signInWithGoogle(user);
+        navigate('/', { replace: true });
+    };
+
     return (
         <AuthLayout>
             <p className="auth-eyebrow">Start a workspace</p>
@@ -37,7 +42,7 @@ function SignupPage() {
             <p className="auth-subtitle-canva">Register once, then switch between local login and Google Drive backed sessions.</p>
             
             <div className="auth-social-stack">
-                <GoogleSignInButton onSuccess={signInWithGoogle} label="Continue with Google" />
+                <GoogleSignInButton onSuccess={handleGoogleSuccess} label="Continue with Google" />
             </div>
             
             <div className="auth-divider">or</div>

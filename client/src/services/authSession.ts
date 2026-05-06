@@ -96,3 +96,17 @@ export const createGoogleSession = (user: {
     provider: 'google',
     accessToken: user.accessToken
 });
+
+export const requestPasswordReset = (email: string): boolean => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingAccounts = ((): StoredAccount[] => {
+        const rawValue = window.localStorage.getItem('canva_clone_auth_accounts');
+        if (!rawValue) return [];
+        try {
+            return JSON.parse(rawValue) as StoredAccount[];
+        } catch {
+            return [];
+        }
+    })();
+    return existingAccounts.some(account => account.email === normalizedEmail);
+};
