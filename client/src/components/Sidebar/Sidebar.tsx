@@ -3,6 +3,7 @@ import './Sidebar.css'
 import SidebarItem from './SidebarItem/SidebarItem';
 import TextView from '../../Views/TextView/TextView';
 import { CanvasItem } from '../../types';
+import { CustomizationUpdate } from '../../types';
 
 type SidebarProps = {
     onAddItem: (item: Partial<CanvasItem>) => void;
@@ -15,6 +16,8 @@ type SidebarProps = {
     onSelectProject: (id: string) => void;
     onDeleteProject: (id: string) => void;
     disabled?: boolean;
+    selectedItem: CanvasItem | null;
+    onUpdateItem: (item: CanvasItem, immediate?: boolean) => void;
 }
 
 function Sidebar({ 
@@ -27,7 +30,9 @@ function Sidebar({
     currentCanvasId,
     onSelectProject,
     onDeleteProject,
-    disabled 
+    disabled,
+    selectedItem,
+    onUpdateItem
 }: SidebarProps) {
     const [isSideBarOpen, setIsSideBarOpen] = useState<boolean>(false)
     const [sideBarView, setSideBarView] = useState<string>("None")
@@ -47,6 +52,24 @@ function Sidebar({
     }
 
     const renderView = () => {
+        const updateSelectedItem = (changes: CustomizationUpdate) => {
+            if (!selectedItem) return;
+
+            onUpdateItem({
+                ...selectedItem,
+                style: {
+                    ...selectedItem.style,
+                    fontSize: changes.fontSize ?? selectedItem.style.fontSize,
+                    fontWeight: changes.fontWeight ?? selectedItem.style.fontWeight,
+                    color: changes.color ?? selectedItem.style.color,
+                    backgroundColor: changes.backgroundColor ?? selectedItem.style.backgroundColor,
+                    borderRadius: changes.borderRadius ?? selectedItem.style.borderRadius,
+                },
+                strokeColor: changes.strokeColor ?? selectedItem.strokeColor,
+                strokeWidth: changes.strokeWidth ?? selectedItem.strokeWidth,
+            }, true);
+        };
+
         switch (sideBarView) {
             case "Text":
                 return <TextView addTextItem={(text, fs, fw) => onAddItem({ type: 'text', text, style: { fontSize: fs, fontWeight: fw } })} />
@@ -60,6 +83,70 @@ function Sidebar({
                                 <div key={t} className='template-item' onClick={() => onAddTemplate(t)}>{t}</div>
                             ))}
                         </div>
+                    </div>
+                )
+            case "Customize":
+                return (
+                    <div className='placeholder-view'>
+                        <p className='view-title'>Customize</p>
+                        <p className='view-subtitle'>Select an item to edit its look.</p>
+                        {!selectedItem ? (
+                            <div className='customization-empty'>Choose a text box, shape, or drawing to customize.</div>
+                        ) : (
+                            <div className='customization-form'>
+                                {selectedItem.type === 'text' && (
+                                    <>
+                                        <label className='control-row'>
+                                            <span>Font size</span>
+                                            <input type='range' min='8' max='96' value={selectedItem.style.fontSize || 16} onChange={(event) => updateSelectedItem({ fontSize: Number(event.target.value) })} />
+                                        </label>
+                                        <label className='control-row'>
+                                            <span>Font weight</span>
+                                            <select value={selectedItem.style.fontWeight || 400} onChange={(event) => updateSelectedItem({ fontWeight: Number(event.target.value) })}>
+                                                <option value={400}>Regular</option>
+                                                <option value={600}>Semibold</option>
+                                                <option value={700}>Bold</option>
+                                                <option value={900}>Black</option>
+                                            </select>
+                                        </label>
+                                        <label className='control-row'>
+                                            <span>Text color</span>
+                                            <input type='color' value={selectedItem.style.color || '#1a1a1a'} onChange={(event) => updateSelectedItem({ color: event.target.value })} />
+                                        </label>
+                                        <label className='control-row'>
+                                            <span>Background</span>
+                                            <input type='color' value={selectedItem.style.backgroundColor || '#ffffff'} onChange={(event) => updateSelectedItem({ backgroundColor: event.target.value })} />
+                                        </label>
+                                    </>
+                                )}
+
+                                {selectedItem.type === 'shape' && (
+                                    <>
+                                        <label className='control-row'>
+                                            <span>Fill</span>
+                                            <input type='color' value={selectedItem.style.backgroundColor || '#8B3DFF'} onChange={(event) => updateSelectedItem({ backgroundColor: event.target.value })} />
+                                        </label>
+                                        <label className='control-row'>
+                                            <span>Radius</span>
+                                            <input type='range' min='0' max='48' value={Number(selectedItem.style.borderRadius?.replace('px', '') || 0)} onChange={(event) => updateSelectedItem({ borderRadius: `${event.target.value}px` })} />
+                                        </label>
+                                    </>
+                                )}
+
+                                {selectedItem.type === 'path' && (
+                                    <>
+                                        <label className='control-row'>
+                                            <span>Stroke</span>
+                                            <input type='color' value={selectedItem.strokeColor || '#8B3DFF'} onChange={(event) => updateSelectedItem({ strokeColor: event.target.value })} />
+                                        </label>
+                                        <label className='control-row'>
+                                            <span>Thickness</span>
+                                            <input type='range' min='1' max='24' value={selectedItem.strokeWidth || 5} onChange={(event) => updateSelectedItem({ strokeWidth: Number(event.target.value) })} />
+                                        </label>
+                                    </>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )
             case "Elements":
@@ -223,6 +310,10 @@ function Sidebar({
                     <SidebarItem clickHandler={() => clickHandler("Projects")}>
                         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M14.078 5.333H5.334A2.667 2.667 0 0 0 2.667 8v2.667c0 .203.023.402.066.592a2.315 2.315 0 0 0-.066.55v12.382c0 1.367 1.194 2.476 2.667 2.476h21.333c1.473 0 2.667-1.109 2.667-2.477V11.81c0-1.368-1.194-2.477-2.667-2.477h-9.333l-.726-2.176a2.667 2.667 0 0 0-2.53-1.824Zm-8.744 4h9.892L14.71 7.79a.667.667 0 0 0-.633-.456H5.334A.667.667 0 0 0 4.667 8v1.411c.213-.05.436-.078.667-.078Zm-.667 2.477c0-.229.267-.477.667-.477h21.333c.4 0 .667.248.667.477v12.38c0 .229-.267.477-.667.477H5.334c-.4 0-.667-.248-.667-.477V11.81Z" fill="currentColor"></path></svg>
                         Projects
+                    </SidebarItem>
+                    <SidebarItem clickHandler={() => clickHandler("Customize")}>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.25a9.75 9.75 0 1 0 9.75 9.75A9.76 9.76 0 0 0 12 2.25Zm0 17.5a7.75 7.75 0 1 1 7.75-7.75 7.76 7.76 0 0 1-7.75 7.75Z" fill="currentColor"/><path d="M12 7.25a4.75 4.75 0 1 0 4.75 4.75A4.76 4.76 0 0 0 12 7.25Zm0 7.5a2.75 2.75 0 1 1 2.75-2.75A2.75 2.75 0 0 1 12 14.75Z" fill="currentColor"/></svg>
+                        Customize
                     </SidebarItem>
                 </div>
             </div>

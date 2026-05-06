@@ -1,31 +1,50 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from './AuthLayout';
 import './Auth.css';
+import GoogleSignInButton from '../../components/GoogleSignInButton/GoogleSignInButton';
+import { useUser } from '../../hooks/useUser';
 
 function LoginPage() {
+    const navigate = useNavigate();
+    const { login, signInWithGoogle, isAuthenticated } = useUser();
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/', { replace: true });
+        }
+    }, [isAuthenticated, navigate]);
+
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        try {
+            login(email, password);
+            navigate('/', { replace: true });
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Unable to log in.');
+        }
+    };
+
     return (
         <AuthLayout>
-            <h1 className="auth-title-canva">Login</h1>
-            <p className="auth-subtitle-canva">Welcome back to your designs.</p>
+            <p className="auth-eyebrow">Workspace access</p>
+            <h1 className="auth-title-canva">Log in to continue</h1>
+            <p className="auth-subtitle-canva">Resume your canvases, sync to Drive, and keep collaborating.</p>
             
             <div className="auth-social-stack">
-                <button className="btn-google">
-                    <svg width="24" height="24" viewBox="0 0 48 48">
-                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-                    </svg>
-                    Continue with Google
-                </button>
+                <GoogleSignInButton onSuccess={signInWithGoogle} label="Continue with Google" />
             </div>
             
             <div className="auth-divider">or</div>
             
-            <form className="auth-form-canva" onSubmit={(e) => e.preventDefault()}>
+            <form className="auth-form-canva" onSubmit={handleSubmit}>
                 <div className="auth-input-group">
                     <label className="auth-label-canva">Email</label>
-                    <input type="email" placeholder="example@email.com" className="auth-field-canva" required />
+                    <input type="email" placeholder="example@email.com" className="auth-field-canva" value={email} onChange={(event) => setEmail(event.target.value)} required />
                 </div>
                 
                 <div className="auth-input-group">
@@ -33,10 +52,11 @@ function LoginPage() {
                         <label className="auth-label-canva">Password</label>
                         <Link to="/forgot-password" style={{ color: '#00B5D8', fontSize: '0.8rem', textDecoration: 'none', fontWeight: '700' }}>Forgot password?</Link>
                     </div>
-                    <input type="password" placeholder="Enter password" className="auth-field-canva" required />
+                    <input type="password" placeholder="Enter password" className="auth-field-canva" value={password} onChange={(event) => setPassword(event.target.value)} required />
                 </div>
                 
-                <Link to="/" className="auth-btn-primary" style={{ textAlign: 'center', textDecoration: 'none', display: 'block' }}>Log in</Link>
+                <button type="submit" className="auth-btn-primary">Log in</button>
+                {errorMessage && <p className="auth-helper-text">{errorMessage}</p>}
             </form>
             
             <p className="auth-footer-text">

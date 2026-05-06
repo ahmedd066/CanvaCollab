@@ -12,10 +12,27 @@ type HeaderProps = {
     onNameChange?: (name: string) => void;
     onNewProject?: () => void;
     roomUsers?: { id: string, username: string }[];
+    userLabel?: string;
+    onSignOut?: () => void;
+    onSaveToDrive?: () => void;
+    isSavingToDrive?: boolean;
+    driveStatus?: string;
 }
 
 function Header({ 
-    onUndo, onRedo, canUndo, canRedo, canvasName, onNameChange, onNewProject, roomUsers = [] 
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo,
+    canvasName,
+    onNameChange,
+    onNewProject,
+    roomUsers = [],
+    userLabel,
+    onSignOut,
+    onSaveToDrive,
+    isSavingToDrive,
+    driveStatus
 }: HeaderProps) {
     const [titleInput, setTitleInput] = useState<string>(canvasName || "Untitled Design")
 
@@ -112,12 +129,19 @@ function Header({
                     ))}
                 </div>
 
+                    {userLabel && <span className="session-chip">{userLabel}</span>}
+
                 <div className="share-container">
                     <button className="share-trigger-btn" onClick={() => setIsShareOpen(!isShareOpen)}>
                         Share
                     </button>
                     {isShareOpen && (
                         <div className="share-dropdown">
+                                {onSaveToDrive && (
+                                    <button onClick={onSaveToDrive} className="share-item" disabled={isSavingToDrive}>
+                                        <span>☁️</span> {isSavingToDrive ? 'Saving to Drive...' : 'Save to Google Drive'}
+                                    </button>
+                                )}
                             <button onClick={handleCopyLink} className="share-item">
                                 <span>🔗</span> Copy Link
                             </button>
@@ -132,8 +156,15 @@ function Header({
                         </div>
                     )}
                 </div>
+
+                {onSignOut && (
+                    <button className="session-signout-btn" onClick={onSignOut}>
+                        Sign out
+                    </button>
+                )}
             </div>
         </nav>
+        {driveStatus && <div className="drive-status-bar">{driveStatus}</div>}
     </header> );
 }
 
