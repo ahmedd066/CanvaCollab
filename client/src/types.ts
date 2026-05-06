@@ -14,6 +14,7 @@ export interface CanvasItem {
     style: {
         fontSize?: number;
         fontWeight?: number;
+        fontFamily?: string;
         color?: string;
         backgroundColor?: string;
         borderRadius?: string;
@@ -24,12 +25,14 @@ export interface CanvasItem {
 export interface CustomizationUpdate {
     fontSize?: number;
     fontWeight?: number;
+    fontFamily?: string;
     color?: string;
     backgroundColor?: string;
     borderRadius?: string;
     strokeColor?: string;
     strokeWidth?: number;
 }
+
 
 export interface LockInfo {
     socketId: string;

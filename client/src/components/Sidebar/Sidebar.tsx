@@ -61,6 +61,7 @@ function Sidebar({
                     ...selectedItem.style,
                     fontSize: changes.fontSize ?? selectedItem.style.fontSize,
                     fontWeight: changes.fontWeight ?? selectedItem.style.fontWeight,
+                    fontFamily: changes.fontFamily ?? selectedItem.style.fontFamily,
                     color: changes.color ?? selectedItem.style.color,
                     backgroundColor: changes.backgroundColor ?? selectedItem.style.backgroundColor,
                     borderRadius: changes.borderRadius ?? selectedItem.style.borderRadius,
@@ -69,6 +70,7 @@ function Sidebar({
                 strokeWidth: changes.strokeWidth ?? selectedItem.strokeWidth,
             }, true);
         };
+
 
         switch (sideBarView) {
             case "Text":
@@ -101,6 +103,18 @@ function Sidebar({
                                             <input type='range' min='8' max='96' value={selectedItem.style.fontSize || 16} onChange={(event) => updateSelectedItem({ fontSize: Number(event.target.value) })} />
                                         </label>
                                         <label className='control-row'>
+                                            <span>Font family</span>
+                                            <select value={selectedItem.style.fontFamily || 'Montserrat'} onChange={(event) => updateSelectedItem({ fontFamily: event.target.value })}>
+                                                <option value="'Montserrat', sans-serif">Montserrat</option>
+                                                <option value="'Playfair Display', serif">Playfair Display</option>
+                                                <option value="'Inter', sans-serif">Inter</option>
+                                                <option value="'Dancing Script', cursive">Dancing Script</option>
+                                                <option value="'Bebas Neue', cursive">Bebas Neue</option>
+                                                <option value="'Roboto', sans-serif">Roboto</option>
+                                                <option value="'Georgia', serif">Georgia</option>
+                                            </select>
+                                        </label>
+                                        <label className='control-row'>
                                             <span>Font weight</span>
                                             <select value={selectedItem.style.fontWeight || 400} onChange={(event) => updateSelectedItem({ fontWeight: Number(event.target.value) })}>
                                                 <option value={400}>Regular</option>
@@ -109,6 +123,7 @@ function Sidebar({
                                                 <option value={900}>Black</option>
                                             </select>
                                         </label>
+
                                         <label className='control-row'>
                                             <span>Text color</span>
                                             <input type='color' value={selectedItem.style.color || '#1a1a1a'} onChange={(event) => updateSelectedItem({ color: event.target.value })} />
