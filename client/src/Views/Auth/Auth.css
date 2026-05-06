@@ -67,9 +67,11 @@
     justify-content: center;
     gap: 12px;
     padding: 12px;
+    width: 100%;
     background: white;
     border: 1px solid #e1e1e1;
     border-radius: 4px;
+
     color: #15171b;
     font-size: 0.95rem;
     font-weight: 600;

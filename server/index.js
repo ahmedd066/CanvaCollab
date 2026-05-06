@@ -27,8 +27,10 @@ try {
     console.warn("Real-time collaboration will work in-memory only.");
 }
 
-app.use(express.json())
+app.use(express.json({ limit: '50mb' }))
+app.use(express.urlencoded({ limit: '50mb', extended: true }))
 app.use(cors())
+
 
 /* ROUTES */
 app.get('/', testGet)
@@ -54,10 +56,10 @@ app.delete('/canvases/:id', async (req, res) => {
 app.post('/canvases/:id/drive-sync', async (req, res) => {
     try {
         const { id } = req.params;
-        const { accessToken, canvas } = req.body;
-
-        if (!canvas || !canvas.items) {
-            return res.status(400).json({ error: 'Canvas payload is required.' });
+        const { accessToken, canvas, pdfData } = req.body;
+        
+        if (!canvas) {
+            return res.status(400).json({ error: 'Canvas metadata is required.' });
         }
 
         const currentCanvas = await CanvasModel.findOneAndUpdate(
@@ -65,7 +67,7 @@ app.post('/canvases/:id/drive-sync', async (req, res) => {
             {
                 $set: {
                     name: canvas.name || 'Untitled Design',
-                    items: canvas.items
+                    items: canvas.items || []
                 },
                 $setOnInsert: { canvasId: id }
             },
@@ -74,14 +76,12 @@ app.post('/canvases/:id/drive-sync', async (req, res) => {
 
         const driveResult = await syncCanvasToDrive({
             accessToken,
-            canvas: {
-                canvasId: id,
-                name: canvas.name || currentCanvas.name,
-                items: canvas.items
-            },
+            fileName: canvas.name || currentCanvas.name,
+            base64Data: pdfData,
             driveFileId: currentCanvas.driveFileId,
             folderId: process.env.GOOGLE_DRIVE_FOLDER_ID
         });
+
 
         currentCanvas.driveFileId = driveResult.id;
         currentCanvas.lastSyncedAt = new Date();

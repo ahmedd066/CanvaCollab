@@ -15,12 +15,12 @@ interface DraggableProps {
     lockOwnerName?: string;
 }
 
-const DraggableComponent = memo(({ 
-    item, 
-    canvasRef, 
-    onUpdate, 
-    isLocked, 
-    isMyLock, 
+const DraggableComponent = memo(({
+    item,
+    canvasRef,
+    onUpdate,
+    isLocked,
+    isMyLock,
     onAcquireLock,
     isSelected,
     onSelect,
@@ -30,11 +30,11 @@ const DraggableComponent = memo(({
     const [isDraggable, setIsDraggable] = useState<boolean>(false)
     const [resizeDir, setResizeDir] = useState<string | null>(null)
     const [isEditing, setIsEditing] = useState<boolean>(false)
-    
-    const startState = useRef<{ 
-        x: number, y: number, w: number, h: number, 
+
+    const startState = useRef<{
+        x: number, y: number, w: number, h: number,
         fontSize: number,
-        mouseX: number, mouseY: number 
+        mouseX: number, mouseY: number
     } | null>(null);
 
     const draggableComponentRef = useRef<HTMLDivElement | null>(null)
@@ -150,10 +150,10 @@ const DraggableComponent = memo(({
         const canvasRect = canvasRef.current?.getBoundingClientRect();
         if (canvasRect && draggableComponentRef.current) {
             const rect = draggableComponentRef.current.getBoundingClientRect();
-            startState.current = { 
-                x: item.x, 
-                y: item.y, 
-                w: rect.width, 
+            startState.current = {
+                x: item.x,
+                y: item.y,
+                w: rect.width,
                 h: rect.height,
                 fontSize: item.style.fontSize || 16,
                 mouseX: e.clientX - canvasRect.x,
@@ -167,14 +167,14 @@ const DraggableComponent = memo(({
         e.stopPropagation();
         if (isLocked) return;
         if (!isMyLock) onAcquireLock();
-        
+
         const canvasRect = canvasRef.current?.getBoundingClientRect();
         if (canvasRect && draggableComponentRef.current) {
             const rect = draggableComponentRef.current.getBoundingClientRect();
-            startState.current = { 
-                x: item.x, 
-                y: item.y, 
-                w: rect.width, 
+            startState.current = {
+                x: item.x,
+                y: item.y,
+                w: rect.width,
                 h: rect.height,
                 fontSize: item.style.fontSize || 16,
                 mouseX: e.clientX - canvasRect.x,
@@ -221,7 +221,7 @@ const DraggableComponent = memo(({
                         padding: item.style.padding || '2px'
                     }}
                     value={item.text}
-                    onChange={(e) => onUpdate( { ...item, text: e.target.value }, true)}
+                    onChange={(e) => onUpdate({ ...item, text: e.target.value }, true)}
                     onBlur={() => setIsEditing(false)}
                 />
             ) : item.type === 'image' ? (
@@ -269,7 +269,7 @@ const DraggableComponent = memo(({
                     <div className='resize-handle ne' onMouseDown={(e) => startResize(e, 'ne')}></div>
                     <div className='resize-handle sw' onMouseDown={(e) => startResize(e, 'sw')}></div>
                     <div className='resize-handle se' onMouseDown={(e) => startResize(e, 'se')}></div>
-                    
+
                     {/* Side Handles */}
                     <div className='resize-handle-side n' onMouseDown={(e) => startResize(e, 'n')}></div>
                     <div className='resize-handle-side s' onMouseDown={(e) => startResize(e, 's')}></div>
