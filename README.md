@@ -1,6 +1,6 @@
 # Canvas Clone - Design Canvas Application
 
-A collaborative, real-time design canvas application similar to Canva. Create and share designs with text, shapes, images, and drawing tools. Features real-time collaboration, socket-based updates, and export functionality.
+A collaborative, real-time design canvas application similar to Canva. Create and share designs with text, shapes, images and drawing tools. Features real-time collaboration, socket-based updates and export functionality.
 
 ## Table of Contents
 
@@ -260,7 +260,7 @@ Web/
 - Guest user mode
 - Persistent session management
 
-## Some Issues you could face
+## Troubleshooting
 
 ### Port Already in Use
 
