@@ -3,7 +3,7 @@ import Sidebar from "./components/Sidebar/Sidebar"
 import DesignHeader from "./components/DesignHeader/DesignHeader"
 import MainDesignSpace from "./components/MainDesignSpace/MainDesignSpace"
 import MainCanvas from "./components/MainCanvas/MainCanvas"
-import { Navigate, Routes, Route } from "react-router-dom"
+import { Navigate, Routes, Route, useParams, useNavigate } from "react-router-dom"
 import LoginPage from "./Views/Auth/LoginPage.tsx"
 import SignupPage from "./Views/Auth/SignupPage.tsx"
 import ForgotPasswordPage from "./Views/Auth/ForgotPasswordPage.tsx"
@@ -30,7 +30,9 @@ type EditorProps = {
 }
 
 function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
-  const [canvasId, setCanvasId] = useState("default-room");
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [canvasId, setCanvasId] = useState(id || "default-room");
   const [projects, setProjects] = useState<Project[]>([]);
   const [isDriveSaving, setIsDriveSaving] = useState(false);
   const [driveStatus, setDriveStatus] = useState<string>('');
@@ -168,6 +170,12 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
   }, [fetchProjects]);
 
   useEffect(() => {
+    if (id && id !== canvasId) {
+      setCanvasId(id);
+    }
+  }, [id, canvasId]);
+
+  useEffect(() => {
     setDriveStatus('');
     setSelectedId(null);
   }, [canvasId]);
@@ -265,7 +273,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
   const handleNewProject = () => {
     const newId = `Project_${Date.now()}`;
     const newName = 'Untitled Design';
-    setCanvasId(newId);
+    navigate(`/canvas/${newId}`);
     setProjects(prev => [{ id: newId, name: newName }, ...prev]);
     setSelectedId(null);
     setDriveStatus('');
@@ -300,7 +308,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
           setDrawingMode={setDrawingMode}
           projects={projects}
           currentCanvasId={canvasId}
-          onSelectProject={setCanvasId}
+          onSelectProject={(id) => navigate(`/canvas/${id}`)}
           onDeleteProject={handleDeleteProject}
           disabled={!!lockOwner && !isMyLock} 
           selectedItem={selectedItem}
@@ -346,7 +354,8 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={user ? <Editor username={username} userLabel={user.name} accessToken={accessToken} onSignOut={signOut} /> : <Navigate to="/login" replace />} />
+      <Route path="/" element={user ? <Navigate to="/canvas/default-room" replace /> : <Navigate to="/login" replace />} />
+      <Route path="/canvas/:id" element={user ? <Editor username={username} userLabel={user.name} accessToken={accessToken} onSignOut={signOut} /> : <Navigate to="/login" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />

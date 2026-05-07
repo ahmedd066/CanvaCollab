@@ -29,15 +29,21 @@ const readJson = <T,>(key: string, fallback: T): T => {
 
 export const loadAuthUser = (): AuthUser | null => {
     if (typeof window === 'undefined') return null;
-    return readJson<AuthUser | null>(AUTH_USER_KEY, null);
+    const rawValue = window.sessionStorage.getItem(AUTH_USER_KEY);
+    if (!rawValue) return null;
+    try {
+        return JSON.parse(rawValue) as AuthUser;
+    } catch {
+        return null;
+    }
 };
 
 export const saveAuthUser = (user: AuthUser) => {
-    window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+    window.sessionStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
 };
 
 export const clearAuthUser = () => {
-    window.localStorage.removeItem(AUTH_USER_KEY);
+    window.sessionStorage.removeItem(AUTH_USER_KEY);
 };
 
 export const createGuestUser = (): AuthUser => ({
