@@ -164,6 +164,56 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
     }
   }, [accessToken, API_URL, canvasId, canvasItems, canvasName]);
 
+  const handleDownloadPNG = useCallback(async () => {
+    const canvasElement = document.querySelector('.main-canvas') as HTMLElement;
+    if (!canvasElement) {
+      alert('Could not find canvas element to capture.');
+      return;
+    }
+
+    try {
+      const canvasCapture = await html2canvas(canvasElement, {
+        useCORS: true,
+        scale: 2,
+        backgroundColor: '#ffffff'
+      });
+
+      const link = document.createElement('a');
+      link.href = canvasCapture.toDataURL('image/png');
+      link.download = `${canvasName || 'design'}.png`;
+      link.click();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to download PNG');
+    }
+  }, [canvasName]);
+
+  const handleDownloadPDF = useCallback(async () => {
+    const canvasElement = document.querySelector('.main-canvas') as HTMLElement;
+    if (!canvasElement) {
+      alert('Could not find canvas element to capture.');
+      return;
+    }
+
+    try {
+      const canvasCapture = await html2canvas(canvasElement, {
+        useCORS: true,
+        scale: 2,
+        backgroundColor: '#ffffff'
+      });
+
+      const imgData = canvasCapture.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: canvasCapture.width > canvasCapture.height ? 'landscape' : 'portrait',
+        unit: 'px',
+        format: [canvasCapture.width, canvasCapture.height]
+      });
+
+      pdf.addImage(imgData, 'PNG', 0, 0, canvasCapture.width, canvasCapture.height);
+      pdf.save(`${canvasName || 'design'}.pdf`);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to download PDF');
+    }
+  }, [canvasName]);
 
   useEffect(() => {
     fetchProjects();
@@ -296,6 +346,8 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
         onSaveToDrive={handleSaveToDrive}
         isSavingToDrive={isDriveSaving}
         driveStatus={driveStatus}
+        onDownloadPNG={handleDownloadPNG}
+        onDownloadPDF={handleDownloadPDF}
       />
       {!isConnected && <div className="connection-banner">⚠️ Connection lost. Reconnecting...</div>}
 

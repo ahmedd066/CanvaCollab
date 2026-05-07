@@ -111,7 +111,7 @@ function Sidebar({
                                         </label>
                                         <label className='control-row'>
                                             <span>Font family</span>
-                                            <select value={selectedItem.style.fontFamily || 'Montserrat'} onChange={(event) => updateSelectedItem({ fontFamily: event.target.value })}>
+                                            <select value={selectedItem.style.fontFamily || "'Montserrat', sans-serif"} onChange={(event) => updateSelectedItem({ fontFamily: event.target.value })}>
                                                 <option value="'Montserrat', sans-serif">Montserrat</option>
                                                 <option value="'Playfair Display', serif">Playfair Display</option>
                                                 <option value="'Inter', sans-serif">Inter</option>

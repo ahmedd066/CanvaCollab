@@ -96,7 +96,7 @@ const DraggableComponent = memo(({
 
                 // Scale font size only for CORNER handles
                 const isCorner = resizeDir.length === 2;
-                let newStyles = { ...item.style };
+                const newStyles = { ...item.style };
                 if (isCorner && item.type === 'text' && base.fontSize) {
                     const scale = newW / base.w;
                     newStyles.fontSize = Math.max(8, Math.round(base.fontSize * scale));
@@ -222,6 +222,7 @@ const DraggableComponent = memo(({
                     style={{
                         fontSize: `${item.style.fontSize}px`,
                         fontWeight: item.style.fontWeight,
+                        fontFamily: item.style.fontFamily || "'Montserrat', sans-serif",
                         color: item.style.color || '#1a1a1a',
                         backgroundColor: item.style.backgroundColor || 'transparent',
                         borderRadius: item.style.borderRadius || '0px',
@@ -265,6 +266,7 @@ const DraggableComponent = memo(({
                     style={{
                         fontSize: `${item.style.fontSize}px`,
                         fontWeight: item.style.fontWeight,
+                        fontFamily: item.style.fontFamily || "'Montserrat', sans-serif",
                         color: item.style.color || '#1a1a1a',
                         backgroundColor: item.style.backgroundColor || 'transparent',
                         borderRadius: item.style.borderRadius || '0px',

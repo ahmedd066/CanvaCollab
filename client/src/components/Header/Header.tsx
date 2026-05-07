@@ -17,6 +17,8 @@ type HeaderProps = {
     onSaveToDrive?: () => void;
     isSavingToDrive?: boolean;
     driveStatus?: string;
+    onDownloadPNG?: () => void;
+    onDownloadPDF?: () => void;
 }
 
 function Header({ 
@@ -32,7 +34,9 @@ function Header({
     onSignOut,
     onSaveToDrive,
     isSavingToDrive,
-    driveStatus
+    driveStatus,
+    onDownloadPNG,
+    onDownloadPDF
 }: HeaderProps) {
     const [titleInput, setTitleInput] = useState<string>(canvasName || "Untitled Design")
 
@@ -63,20 +67,14 @@ function Header({
         setIsShareOpen(false);
     }
 
-    const handleDownload = async (format: 'png' | 'pdf') => {
-        const canvasElement = document.querySelector('.main-canvas') as HTMLElement;
-        if (!canvasElement) return;
-        
+    const handleDownloadPNG = () => {
         setIsShareOpen(false);
-        alert(`Generating ${format.toUpperCase()}... Please wait.`);
-        
-        // In a real app, we'd use html2canvas/jspdf here. 
-        // For now, I'll trigger a print for PDF and show a placeholder for PNG.
-        if (format === 'pdf') {
-            window.print();
-        } else {
-            alert("PNG Export: In a production environment, this would use html2canvas to capture the design area.");
-        }
+        onDownloadPNG?.();
+    }
+
+    const handleDownloadPDF = () => {
+        setIsShareOpen(false);
+        onDownloadPDF?.();
     }
 
     const colors = ['#8B3DFF', '#FF4B2B', '#00C853', '#2979FF', '#FFD600'];
@@ -151,10 +149,10 @@ function Header({
                             </button>
                             <div className="divider"></div>
                             <p className="share-label">Download</p>
-                            <button onClick={() => handleDownload('png')} className="share-item">
+                            <button onClick={handleDownloadPNG} className="share-item">
                                 <span>🖼️</span> Download PNG
                             </button>
-                            <button onClick={() => handleDownload('pdf')} className="share-item">
+                            <button onClick={handleDownloadPDF} className="share-item">
                                 <span>📄</span> Download PDF
                             </button>
                         </div>
