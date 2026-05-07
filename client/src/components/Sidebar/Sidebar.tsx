@@ -21,6 +21,7 @@ type SidebarProps = {
     onUpdateItem: (item: CanvasItem, immediate?: boolean) => void;
     items: CanvasItem[];
     onSelect: (id: string | null) => void;
+    onReorderItems: (items: CanvasItem[]) => void;
 }
 
 function Sidebar({ 
@@ -37,7 +38,8 @@ function Sidebar({
     selectedItem,
     onUpdateItem,
     items,
-    onSelect
+    onSelect,
+    onReorderItems
 }: SidebarProps) {
     const [isSideBarOpen, setIsSideBarOpen] = useState<boolean>(false)
     const [sideBarView, setSideBarView] = useState<string>("None")
@@ -237,7 +239,7 @@ function Sidebar({
                     </div>
                 )
             case "Layers":
-                return <SelectionPane items={items} selectedId={selectedItem?.id || null} onSelect={onSelect} onUpdateItem={onUpdateItem} />
+                return <SelectionPane items={items} selectedId={selectedItem?.id || null} onSelect={onSelect} onUpdateItem={onUpdateItem} onReorderItems={onReorderItems} />
             default:
                 return null
         }

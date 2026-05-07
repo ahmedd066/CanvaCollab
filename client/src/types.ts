@@ -1,6 +1,8 @@
 export interface CanvasItem {
     id: string;
     label?: string;
+    isVisible?: boolean;
+    isLocked?: boolean;
     type: 'text' | 'image' | 'element' | 'shape' | 'path';
     text?: string;
     src?: string; 
