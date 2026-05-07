@@ -13,6 +13,7 @@ interface DraggableProps {
     onSelect: () => void;
     onDelete: (id: string) => void;
     lockOwnerName?: string;
+    zoom?: number;
 }
 
 const DraggableComponent = memo(({
@@ -25,7 +26,8 @@ const DraggableComponent = memo(({
     isSelected,
     onSelect,
     onDelete,
-    lockOwnerName
+    lockOwnerName,
+    zoom = 1
 }: DraggableProps) => {
     const [isDraggable, setIsDraggable] = useState<boolean>(false)
     const [resizeDir, setResizeDir] = useState<string | null>(null)
@@ -51,8 +53,8 @@ const DraggableComponent = memo(({
         const handleMouseMove = (e: MouseEvent) => {
             if (!canvasRef.current || !isMyLock || !startState.current) return
             const canvasRect = canvasRef.current.getBoundingClientRect()
-            const mouseX = e.clientX - canvasRect.x;
-            const mouseY = e.clientY - canvasRect.y;
+            const mouseX = (e.clientX - canvasRect.x) / zoom;
+            const mouseY = (e.clientY - canvasRect.y) / zoom;
 
             const base = startState.current;
             const deltaX = mouseX - base.mouseX;
@@ -122,6 +124,9 @@ const DraggableComponent = memo(({
         }
 
         const handleMouseUp = () => {
+            if (isDraggable || resizeDir) {
+                onUpdate(item, true); // Push final state to history
+            }
             setIsDraggable(false);
             setResizeDir(null);
             startState.current = null;
@@ -136,7 +141,7 @@ const DraggableComponent = memo(({
             window.removeEventListener('mousemove', handleMouseMove)
             window.removeEventListener('mouseup', handleMouseUp)
         }
-    }, [isDraggable, resizeDir, canvasRef, isMyLock, item, onUpdate])
+    }, [isDraggable, resizeDir, canvasRef, isMyLock, item, onUpdate, zoom])
 
     const mouseDownHandler = (e: React.MouseEvent) => {
         if (isEditing || isLocked) return
@@ -153,11 +158,11 @@ const DraggableComponent = memo(({
             startState.current = {
                 x: item.x,
                 y: item.y,
-                w: rect.width,
-                h: rect.height,
+                w: rect.width / zoom,
+                h: rect.height / zoom,
                 fontSize: item.style.fontSize || 16,
-                mouseX: e.clientX - canvasRect.x,
-                mouseY: e.clientY - canvasRect.y
+                mouseX: (e.clientX - canvasRect.x) / zoom,
+                mouseY: (e.clientY - canvasRect.y) / zoom
             };
             setIsDraggable(true)
         }
@@ -174,11 +179,11 @@ const DraggableComponent = memo(({
             startState.current = {
                 x: item.x,
                 y: item.y,
-                w: rect.width,
-                h: rect.height,
+                w: rect.width / zoom,
+                h: rect.height / zoom,
                 fontSize: item.style.fontSize || 16,
-                mouseX: e.clientX - canvasRect.x,
-                mouseY: e.clientY - canvasRect.y
+                mouseX: (e.clientX - canvasRect.x) / zoom,
+                mouseY: (e.clientY - canvasRect.y) / zoom
             };
             setResizeDir(dir);
             setIsDraggable(false);
@@ -195,7 +200,7 @@ const DraggableComponent = memo(({
         border: isSelected ? '2px solid #8B3DFF' : (isLocked ? '1px dashed #f44336' : 'none'),
         opacity: isLocked ? 0.8 : 1,
         pointerEvents: isLocked ? 'none' : 'auto',
-        zIndex: isSelected ? 10 : 1,
+        zIndex: isDraggable ? 1000 : (item.zIndex || 1),
         position: 'absolute',
         boxSizing: 'border-box'
     }
@@ -218,7 +223,12 @@ const DraggableComponent = memo(({
                         color: item.style.color || '#1a1a1a',
                         backgroundColor: item.style.backgroundColor || 'transparent',
                         borderRadius: item.style.borderRadius || '0px',
-                        padding: item.style.padding || '2px'
+                        padding: item.style.padding || '2px',
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                        lineHeight: item.style.lineHeight || 1.2,
+                        letterSpacing: item.style.letterSpacing || 'normal',
+                        textAlign: item.style.textAlign || 'left'
                     }}
                     value={item.text}
                     onChange={(e) => onUpdate({ ...item, text: e.target.value }, true)}
@@ -231,7 +241,9 @@ const DraggableComponent = memo(({
                     width: '100%', height: '100%',
                     backgroundColor: item.style.backgroundColor || '#8B3DFF',
                     borderRadius: item.shape === 'circle' ? '50%' : (item.style.borderRadius || '0px'),
-                    clipPath: item.shape === 'triangle' ? 'polygon(50% 0%, 0% 100%, 100% 100%)' : 'none'
+                    clipPath: item.shape === 'triangle' ? 'polygon(50% 0%, 0% 100%, 100% 100%)' : 'none',
+                    border: item.style.border || 'none',
+                    boxShadow: item.style.boxShadow || 'none'
                 }} />
             ) : item.type === 'path' ? (
                 <svg width="100%" height="100%" viewBox={`0 0 ${item.width || 100} ${item.height || 100}`} preserveAspectRatio="none" style={{ overflow: 'visible', pointerEvents: 'none' }}>
@@ -254,7 +266,14 @@ const DraggableComponent = memo(({
                         color: item.style.color || '#1a1a1a',
                         backgroundColor: item.style.backgroundColor || 'transparent',
                         borderRadius: item.style.borderRadius || '0px',
-                        padding: item.style.padding || '2px 6px'
+                        padding: item.style.padding || '2px 6px',
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                        lineHeight: item.style.lineHeight || 1.2,
+                        letterSpacing: item.style.letterSpacing || 'normal',
+                        border: item.style.border || 'none',
+                        boxShadow: item.style.boxShadow || 'none',
+                        textAlign: item.style.textAlign || 'left'
                     }}
                 >
                     {item.text}
@@ -276,9 +295,14 @@ const DraggableComponent = memo(({
                     <div className='resize-handle-side e' onMouseDown={(e) => startResize(e, 'e')}></div>
                     <div className='resize-handle-side w' onMouseDown={(e) => startResize(e, 'w')}></div>
 
-                    <button className='delete-btn' onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}>
-                        ✕
-                    </button>
+                    <div className="item-toolbar" onMouseDown={(e) => e.stopPropagation()}>
+                        <button title="Bring to Front" onClick={(e) => { e.stopPropagation(); onUpdate({ ...item, zIndex: 100 }); }}>⇈</button>
+                        <button title="Bring Forward" onClick={(e) => { e.stopPropagation(); onUpdate({ ...item, zIndex: (item.zIndex || 1) + 1 }); }}>↑</button>
+                        <button title="Send Backward" onClick={(e) => { e.stopPropagation(); onUpdate({ ...item, zIndex: Math.max(0, (item.zIndex || 1) - 1) }); }}>↓</button>
+                        <button title="Send to Back" onClick={(e) => { e.stopPropagation(); onUpdate({ ...item, zIndex: 0 }); }}>⇊</button>
+                        <div className="toolbar-divider"></div>
+                        <button className="delete-action" title="Delete" onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}>✕</button>
+                    </div>
                 </>
             )}
         </div>

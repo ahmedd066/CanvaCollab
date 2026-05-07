@@ -15,6 +15,7 @@ type MainCanvasProps = {
     onDeleteItem: (id: string) => void;
     lockOwnerName?: string;
     drawingMode: string | null;
+    zoom: number;
 }
 
 const MainCanvas = memo(({ 
@@ -28,7 +29,8 @@ const MainCanvas = memo(({
     onSelect,
     onDeleteItem,
     lockOwnerName,
-    drawingMode
+    drawingMode,
+    zoom
 }: MainCanvasProps) => {
     const mainCanvasRef = useRef<HTMLDivElement | null>(null)
     const [isDrawing, setIsDrawing] = useState(false);
@@ -49,7 +51,7 @@ const MainCanvas = memo(({
             setIsDrawing(true);
             const rect = mainCanvasRef.current?.getBoundingClientRect();
             if (rect) {
-                setCurrentPath([{ x: e.clientX - rect.left, y: e.clientY - rect.top }]);
+                setCurrentPath([{ x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom }]);
             }
         } else {
             onSelect(null);
@@ -60,7 +62,7 @@ const MainCanvas = memo(({
         if (!isDrawing) return;
         const rect = mainCanvasRef.current?.getBoundingClientRect();
         if (rect) {
-            const newPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            const newPoint = { x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom };
             const lastPoint = currentPath[currentPath.length - 1];
             const dist = Math.sqrt(Math.pow(newPoint.x - lastPoint.x, 2) + Math.pow(newPoint.y - lastPoint.y, 2));
             
@@ -112,7 +114,8 @@ const MainCanvas = memo(({
             onMouseLeave={handleMouseUp}
             style={{ 
                 cursor: isLocked && !isMyLock ? 'not-allowed' : (drawingMode ? 'crosshair' : 'default'),
-            }}
+                zoom: zoom
+            } as React.CSSProperties}
         >
             {items.map(item => (
                 <DraggableComponent 
@@ -127,6 +130,7 @@ const MainCanvas = memo(({
                     onSelect={() => onSelect(item.id)}
                     onDelete={onDeleteItem}
                     lockOwnerName={lockOwnerName}
+                    zoom={zoom}
                 />
             ))}
 

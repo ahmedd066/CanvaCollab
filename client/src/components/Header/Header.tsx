@@ -40,6 +40,10 @@ function Header({
         if (canvasName) setTitleInput(canvasName);
     }, [canvasName]);
 
+    useEffect(() => {
+        document.title = `${titleInput} - Canva Clone`;
+    }, [titleInput]);
+
     const submitHandler = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (onNameChange && titleInput) {

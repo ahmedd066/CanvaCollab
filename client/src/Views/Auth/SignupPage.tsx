@@ -14,6 +14,7 @@ function SignupPage() {
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
+        document.title = "Sign up - Canva Clone";
         if (isAuthenticated) {
             navigate('/', { replace: true });
         }

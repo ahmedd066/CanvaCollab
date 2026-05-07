@@ -1,0 +1,104 @@
+.selection-pane {
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.layer-list {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+}
+
+.layer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.layer-item:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+
+.layer-item.active {
+    background: #8B3DFF;
+    border-color: #7c3aed;
+    color: white;
+}
+
+.layer-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    overflow: hidden;
+}
+
+.layer-type-icon {
+    font-size: 12px;
+    opacity: 0.6;
+    min-width: 20px;
+}
+
+.layer-label {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.layer-rename-input {
+    background: white;
+    border: 1px solid #8B3DFF;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 13px;
+    width: 100%;
+    color: #1a1a1a;
+    outline: none;
+}
+
+.layer-actions {
+    display: flex;
+    gap: 3px;
+}
+
+.layer-actions button {
+    background: rgba(0,0,0,0.04);
+    border: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: inherit;
+    transition: all 0.2s;
+}
+
+.layer-actions button:hover {
+    background: rgba(0,0,0,0.1);
+}
+
+.layer-item.active .layer-actions button {
+    background: rgba(255,255,255,0.2);
+}
+
+.layer-item.active .layer-actions button:hover {
+    background: rgba(255,255,255,0.3);
+}

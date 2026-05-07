@@ -2,6 +2,7 @@ import { useState, useRef, Dispatch, SetStateAction } from 'react';
 import './Sidebar.css'
 import SidebarItem from './SidebarItem/SidebarItem';
 import TextView from '../../Views/TextView/TextView';
+import SelectionPane from '../SelectionPane/SelectionPane';
 import { CanvasItem } from '../../types';
 import { CustomizationUpdate } from '../../types';
 
@@ -18,6 +19,8 @@ type SidebarProps = {
     disabled?: boolean;
     selectedItem: CanvasItem | null;
     onUpdateItem: (item: CanvasItem, immediate?: boolean) => void;
+    items: CanvasItem[];
+    onSelect: (id: string | null) => void;
 }
 
 function Sidebar({ 
@@ -32,7 +35,9 @@ function Sidebar({
     onDeleteProject,
     disabled,
     selectedItem,
-    onUpdateItem
+    onUpdateItem,
+    items,
+    onSelect
 }: SidebarProps) {
     const [isSideBarOpen, setIsSideBarOpen] = useState<boolean>(false)
     const [sideBarView, setSideBarView] = useState<string>("None")
@@ -81,7 +86,7 @@ function Sidebar({
                         <p className='view-title'>Design</p>
                         <p className='view-subtitle'>Choose a layout</p>
                         <div className='template-grid'>
-                            {['Blank', 'Presentation', 'Poster', 'Logo', 'Flyer', 'Card'].map(t => (
+                            {['Blank', 'Presentation', 'Logo', 'Poster', 'Business Card', 'Social Media', 'Resume'].map(t => (
                                 <div key={t} className='template-item' onClick={() => onAddTemplate(t)}>{t}</div>
                             ))}
                         </div>
@@ -231,6 +236,8 @@ function Sidebar({
                         </div>
                     </div>
                 )
+            case "Layers":
+                return <SelectionPane items={items} selectedId={selectedItem?.id || null} onSelect={onSelect} onUpdateItem={onUpdateItem} />
             default:
                 return null
         }
@@ -243,7 +250,7 @@ function Sidebar({
             transition: 'opacity 0.3s'
         }}>
             <style>{`
-                .template-item.active, .project-item.active {
+                 .template-item.active, .project-item.active {
                     background: #8B3DFF;
                     color: white;
                     border: 1px solid #722ed1;
@@ -325,6 +332,10 @@ function Sidebar({
                     <SidebarItem clickHandler={() => clickHandler("Projects")}>
                         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M14.078 5.333H5.334A2.667 2.667 0 0 0 2.667 8v2.667c0 .203.023.402.066.592a2.315 2.315 0 0 0-.066.55v12.382c0 1.367 1.194 2.476 2.667 2.476h21.333c1.473 0 2.667-1.109 2.667-2.477V11.81c0-1.368-1.194-2.477-2.667-2.477h-9.333l-.726-2.176a2.667 2.667 0 0 0-2.53-1.824Zm-8.744 4h9.892L14.71 7.79a.667.667 0 0 0-.633-.456H5.334A.667.667 0 0 0 4.667 8v1.411c.213-.05.436-.078.667-.078Zm-.667 2.477c0-.229.267-.477.667-.477h21.333c.4 0 .667.248.667.477v12.38c0 .229-.267.477-.667.477H5.334c-.4 0-.667-.248-.667-.477V11.81Z" fill="currentColor"></path></svg>
                         Projects
+                    </SidebarItem>
+                    <SidebarItem clickHandler={() => clickHandler("Layers")}>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.75l-9-5.25 9-5.25 9 5.25-9 5.25zM12 15l-9-5.25L12 4.5l9 5.25L12 15z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                        Layers
                     </SidebarItem>
                     <SidebarItem clickHandler={() => clickHandler("Customize")}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.25a9.75 9.75 0 1 0 9.75 9.75A9.76 9.76 0 0 0 12 2.25Zm0 17.5a7.75 7.75 0 1 1 7.75-7.75 7.76 7.76 0 0 1-7.75 7.75Z" fill="currentColor"/><path d="M12 7.25a4.75 4.75 0 1 0 4.75 4.75A4.76 4.76 0 0 0 12 7.25Zm0 7.5a2.75 2.75 0 1 1 2.75-2.75A2.75 2.75 0 0 1 12 14.75Z" fill="currentColor"/></svg>

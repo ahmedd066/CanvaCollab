@@ -1,5 +1,6 @@
 export interface CanvasItem {
     id: string;
+    label?: string;
     type: 'text' | 'image' | 'element' | 'shape' | 'path';
     text?: string;
     src?: string; 
@@ -11,6 +12,7 @@ export interface CanvasItem {
     y: number;
     width?: number;
     height?: number;
+    zIndex?: number;
     style: {
         fontSize?: number;
         fontWeight?: number;
@@ -19,6 +21,11 @@ export interface CanvasItem {
         backgroundColor?: string;
         borderRadius?: string;
         padding?: string;
+        lineHeight?: string | number;
+        letterSpacing?: string;
+        border?: string;
+        boxShadow?: string;
+        textAlign?: 'left' | 'center' | 'right' | 'justify';
     };
 }
 
@@ -29,6 +36,11 @@ export interface CustomizationUpdate {
     color?: string;
     backgroundColor?: string;
     borderRadius?: string;
+    lineHeight?: string | number;
+    letterSpacing?: string;
+    border?: string;
+    boxShadow?: string;
+    textAlign?: 'left' | 'center' | 'right' | 'justify';
     strokeColor?: string;
     strokeWidth?: number;
 }
