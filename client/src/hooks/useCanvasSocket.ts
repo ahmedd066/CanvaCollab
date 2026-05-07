@@ -156,10 +156,17 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
     }, [canvasId, isMyLock, future, canvasItems]);
 
     const reorderItems = useCallback((newItems: CanvasItem[]) => {
+        pushToHistory([...canvasItems]);
         setCanvasItems(newItems);
         if (!isMyLock) return;
         socketRef.current?.emit('update-canvas-full', { canvasId, state: newItems });
-    }, [canvasId, isMyLock]);
+    }, [canvasId, isMyLock, canvasItems, pushToHistory]);
+
+    const replaceItems = useCallback((newItems: CanvasItem[]) => {
+        pushToHistory([...canvasItems]);
+        setCanvasItems(newItems);
+        socketRef.current?.emit('update-canvas-full', { canvasId, state: newItems });
+    }, [canvasId, canvasItems, pushToHistory]);
 
     return {
         canvasItems,
@@ -177,6 +184,7 @@ export const useCanvasSocket = (canvasId: string, username: string) => {
         undo,
         redo,
         reorderItems,
+        replaceItems,
         canUndo: history.length > 0 && isMyLock,
         canRedo: future.length > 0 && isMyLock
     };

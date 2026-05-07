@@ -47,9 +47,9 @@ export const syncCanvasToDrive = async ({ accessToken, fileName, base64Data, dri
         '',
         ''
     ].join('\r\n');
-    
+
     const footer = `\r\n--${boundary}--`;
-    
+
     // Combine binary data with multipart headers
     const body = Buffer.concat([
         Buffer.from(header, 'utf8'),
@@ -77,4 +77,4 @@ export const syncCanvasToDrive = async ({ accessToken, fileName, base64Data, dri
     }
 
     return response.json();
-};
+};

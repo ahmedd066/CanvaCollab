@@ -49,6 +49,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
     undo,
     redo,
     reorderItems,
+    replaceItems,
     roomUsers,
     canUndo,
     canRedo
@@ -56,6 +57,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawingMode, setDrawingMode] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
   const selectedItem = useMemo(
     () => canvasItems.find(item => item.id === selectedId) || null,
     [canvasItems, selectedId]
@@ -226,16 +228,35 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
   }, [onAddItem]);
 
   const handleAddTemplate = useCallback((type: string) => {
+    if (!isMyLock && lockOwner) return;
+    if (!isMyLock) acquireLock();
+
     if (type === 'Blank') {
-      canvasItems.forEach(item => deleteItem(item.id));
+      replaceItems([]);
       return;
     }
-    canvasItems.forEach(item => deleteItem(item.id));
+
     const templateItems = TEMPLATES[type];
     if (templateItems) {
-      templateItems.forEach(item => onAddItem(item));
+      const fullItems: CanvasItem[] = templateItems.map(item => ({
+        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        type: item.type || 'text',
+        x: item.x ?? 300,
+        y: item.y ?? 300,
+        width: item.width ?? 150,
+        height: item.height ?? 100,
+        style: { 
+          fontSize: 16, 
+          fontWeight: 400, 
+          backgroundColor: '#8B3DFF',
+          ...item.style 
+        },
+        ...item
+      })) as CanvasItem[];
+
+      replaceItems(fullItems);
     }
-  }, [canvasItems, deleteItem, onAddItem]);
+  }, [isMyLock, lockOwner, acquireLock, replaceItems]);
 
   const handleUpdateItem = useCallback((updatedItem: CanvasItem, immediate?: boolean) => {
     updateItem(updatedItem, immediate);
@@ -284,10 +305,12 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
           disabled={!!lockOwner && !isMyLock} 
           selectedItem={selectedItem}
           onUpdateItem={handleUpdateItem}
+          items={canvasItems}
+          onSelect={handleSelect}
         />
 
         <div className="main-design-wrapper">
-          <DesignHeader />
+          <DesignHeader zoom={zoom} setZoom={setZoom} />
           <MainDesignSpace>
             <MainCanvas 
               items={canvasItems} 
@@ -301,6 +324,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
               onDeleteItem={deleteItem}
               lockOwnerName={lockOwner?.username}
               drawingMode={drawingMode}
+              zoom={zoom}
             />
           </MainDesignSpace>
         </div>
@@ -308,7 +332,6 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
 
       <style>{`
         .connection-banner { background: #ffc107; color: #000; text-align: center; padding: 8px; font-weight: bold; position: absolute; width: 100%; z-index: 1000; top: 0; }
-        .main-design-wrapper { display: flex; flex-direction: column; flex-grow: 1; }
       `}</style>
     </div>
   )

@@ -13,6 +13,7 @@ function LoginPage() {
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
+        document.title = "Log in - Canva Clone";
         if (isAuthenticated) {
             navigate('/', { replace: true });
         }

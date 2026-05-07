@@ -1,8 +1,4 @@
 .draggable-component {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0; /* Changed from 10px to allow precise sizing */
     position: absolute;
     box-sizing: border-box;
 }
@@ -10,7 +6,6 @@
 .draggable-text {
     white-space: pre-wrap;
     user-select: none;
-    text-align: center;
     word-break: break-word;
     width: 100%;
     margin: 0;
@@ -26,7 +21,6 @@
     background: transparent;
     width: 100%;
     height: 100%;
-    text-align: center;
     padding: 2px;
     box-sizing: border-box;
 }
@@ -100,26 +94,55 @@
     z-index: 100;
 }
 
-.delete-btn {
+.item-toolbar {
     position: absolute;
-    top: -30px;
-    right: 0;
-    background: #f44336;
-    color: white;
+    top: -46px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    gap: 2px;
+    z-index: 110;
+    white-space: nowrap;
+    border: 1px solid #e5e7eb;
+}
+
+.item-toolbar button {
+    background: transparent;
     border: none;
+    padding: 6px 10px;
+    cursor: pointer;
     border-radius: 4px;
-    width: 24px;
-    height: 24px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #4b5563;
+    transition: background 0.2s, color 0.2s;
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    font-size: 14px;
-    z-index: 110;
-    transition: transform 0.2s;
 }
 
-.delete-btn:hover {
-    transform: scale(1.1);
-    background: #d32f2f;
+.item-toolbar button:hover {
+    background: #f3f4f6;
+    color: #1a1a1a;
+}
+
+.item-toolbar .toolbar-divider {
+    width: 1px;
+    height: 18px;
+    background: #e5e7eb;
+    margin: 0 4px;
+}
+
+.item-toolbar .delete-action {
+    color: #f44336;
+}
+
+.item-toolbar .delete-action:hover {
+    background: #fee2e2;
+    color: #d32f2f;
 }
