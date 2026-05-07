@@ -121,7 +121,7 @@ function Header({
                 </form>
 
                 <div className="user-avatars">
-                    {roomUsers.map((user, i) => (
+                    {roomUsers.filter(u => u.username !== userLabel).map((user, i) => (
                         <div 
                             key={user.id} 
                             className="avatar-circle" 
