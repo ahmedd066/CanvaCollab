@@ -315,6 +315,7 @@ function Editor({ username, userLabel, accessToken, onSignOut }: EditorProps) {
           onUpdateItem={handleUpdateItem}
           items={canvasItems}
           onSelect={handleSelect}
+          onReorderItems={reorderItems}
         />
 
         <div className="main-design-wrapper">

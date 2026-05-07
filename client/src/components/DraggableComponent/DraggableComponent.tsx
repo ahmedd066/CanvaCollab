@@ -190,6 +190,8 @@ const DraggableComponent = memo(({
         }
     }
 
+    if (item.isVisible === false) return null;
+
     const styles: React.CSSProperties = {
         left: item.x,
         top: item.y,
@@ -198,8 +200,8 @@ const DraggableComponent = memo(({
         cursor: isLocked ? 'not-allowed' : (isDraggable ? 'grabbing' : 'grab'),
         transition: (!isDraggable && !resizeDir) ? 'left 0.2s cubic-bezier(0.1, 0.7, 0.1, 1), top 0.2s cubic-bezier(0.1, 0.7, 0.1, 1), width 0.2s, height 0.2s' : 'none',
         border: isSelected ? '2px solid #8B3DFF' : (isLocked ? '1px dashed #f44336' : 'none'),
-        opacity: isLocked ? 0.8 : 1,
-        pointerEvents: isLocked ? 'none' : 'auto',
+        opacity: (isLocked || item.isLocked) ? 0.8 : 1,
+        pointerEvents: (isLocked || item.isLocked) ? 'none' : 'auto',
         zIndex: isDraggable ? 1000 : (item.zIndex || 1),
         position: 'absolute',
         boxSizing: 'border-box'
